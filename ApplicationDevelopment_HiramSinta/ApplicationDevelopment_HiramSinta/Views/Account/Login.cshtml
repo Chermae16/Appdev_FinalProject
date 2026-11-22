@@ -1,0 +1,35 @@
+﻿@model ApplicationDevelopment_HiramSinta.Models.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<h2>Hiram Sinta Login</h2>
+<form asp-controller="Account" asp-action="Login" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    
+    <div>
+        <label asp-for="Email">Email:</label>
+        <input asp-for="Email" type="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+        
+    <div>
+        <label asp-for="StudentId">Student ID:</label>
+        <input asp-for="StudentId" class="form-control" />
+        <span asp-validation-for="StudentId" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label asp-for="Password">Password:</label>
+        <input asp-for="Password" type="password" class="form-control" />
+        <span asp-validation-for="Password" class="text-danger"></span>
+    </div>
+
+    </br>
+    <button type="submit">Log In</button>
+        
+    </br>
+    <a asp-controller="Account" asp-action="Register">Create an Account</a>
+
+</form>

@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Chermae Borigas\\OneDrive\\Desktop\\Appdev_FinalProject\\ApplicationDevelopment_HiramSinta\\ApplicationDevelopment_HiramSinta\\ApplicationDevelopment_HiramSinta.csproj": {}
+    "C:\\Users\\LENOVO GAMING\\Documents\\Github\\Appdev_FinalProject\\ApplicationDevelopment_HiramSinta\\ApplicationDevelopment_HiramSinta\\ApplicationDevelopment_HiramSinta.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Chermae Borigas\\OneDrive\\Desktop\\Appdev_FinalProject\\ApplicationDevelopment_HiramSinta\\ApplicationDevelopment_HiramSinta\\ApplicationDevelopment_HiramSinta.csproj": {
+    "C:\\Users\\LENOVO GAMING\\Documents\\Github\\Appdev_FinalProject\\ApplicationDevelopment_HiramSinta\\ApplicationDevelopment_HiramSinta\\ApplicationDevelopment_HiramSinta.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Chermae Borigas\\OneDrive\\Desktop\\Appdev_FinalProject\\ApplicationDevelopment_HiramSinta\\ApplicationDevelopment_HiramSinta\\ApplicationDevelopment_HiramSinta.csproj",
+        "projectUniqueName": "C:\\Users\\LENOVO GAMING\\Documents\\Github\\Appdev_FinalProject\\ApplicationDevelopment_HiramSinta\\ApplicationDevelopment_HiramSinta\\ApplicationDevelopment_HiramSinta.csproj",
         "projectName": "ApplicationDevelopment_HiramSinta",
-        "projectPath": "C:\\Users\\Chermae Borigas\\OneDrive\\Desktop\\Appdev_FinalProject\\ApplicationDevelopment_HiramSinta\\ApplicationDevelopment_HiramSinta\\ApplicationDevelopment_HiramSinta.csproj",
-        "packagesPath": "C:\\Users\\Chermae Borigas\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Chermae Borigas\\OneDrive\\Desktop\\Appdev_FinalProject\\ApplicationDevelopment_HiramSinta\\ApplicationDevelopment_HiramSinta\\obj\\",
+        "projectPath": "C:\\Users\\LENOVO GAMING\\Documents\\Github\\Appdev_FinalProject\\ApplicationDevelopment_HiramSinta\\ApplicationDevelopment_HiramSinta\\ApplicationDevelopment_HiramSinta.csproj",
+        "packagesPath": "C:\\Users\\LENOVO GAMING\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\LENOVO GAMING\\Documents\\Github\\Appdev_FinalProject\\ApplicationDevelopment_HiramSinta\\ApplicationDevelopment_HiramSinta\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\Chermae Borigas\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\LENOVO GAMING\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -26,7 +26,6 @@
         ],
         "sources": {
           "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
-          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -46,12 +45,32 @@
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "11.0.100"
+        "SdkAnalysisLevel": "10.0.400"
       },
       "frameworks": {
         "net10.0": {
           "framework": "net10.0",
           "targetAlias": "net10.0",
+          "dependencies": {
+            "Microsoft.AspNetCore.Identity.EntityFrameworkCore": {
+              "target": "Package",
+              "version": "[10.0.15, )"
+            },
+            "Microsoft.AspNetCore.Identity.UI": {
+              "target": "Package",
+              "version": "[10.0.15, )"
+            },
+            "Microsoft.EntityFrameworkCore.SqlServer": {
+              "target": "Package",
+              "version": "[10.0.15, )"
+            },
+            "Microsoft.EntityFrameworkCore.Tools": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[10.0.15, )"
+            }
+          },
           "imports": [
             "net461",
             "net462",
@@ -71,7 +90,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
