@@ -29,6 +29,9 @@ namespace ApplicationDevelopment_HiramSinta.Models.ViewModels
         [Compare("Password", ErrorMessage = "Passwords do not match.")]
         public string ConfirmPassword { get; set; } = string.Empty;
 
+        [Required(ErrorMessage = "ID Picture is required.")]
+        public IFormFile? IDPicture { get; set; }
+
         //Remember to add validation for the ID picture next time
     }
 }

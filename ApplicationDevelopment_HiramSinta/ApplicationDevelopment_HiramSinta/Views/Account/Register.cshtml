@@ -5,7 +5,7 @@
 }
 
 <h2>Hiram Sinta Register</h2>
-<form asp-controller="Account" asp-action="Register" method="post">
+<form asp-controller="Account" asp-action="Register" method="post" enctype="multipart/form-data">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     
     <div>
@@ -56,11 +56,19 @@
         <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
     </div>
 
+    <div class="mb-3">
+        <label asp-for="IDPicture" class="form-label">Upload ID Picture:</label>
+        <input asp-for="IDPicture" type="file" accept="image/*" class="form-control" />
+        <span asp-validation-for="IDPicture" class="text-danger"></span>
+    </div>
+
     </br>
     <button type="submit">Create Account</button>
-    </br>
-    <p>
-        Already have an account?
-        <a asp-controller="Account" asp-action="Login">Log in</a>
-    </p>
+
 </form>
+
+</br>
+<p>
+    Already have an account?
+    <a asp-controller="Account" asp-action="Login">Log in</a>
+</p>
