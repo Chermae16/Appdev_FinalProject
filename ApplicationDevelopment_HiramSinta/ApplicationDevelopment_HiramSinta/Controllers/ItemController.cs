@@ -1,0 +1,146 @@
+﻿using ApplicationDevelopment_HiramSinta.Data;
+using ApplicationDevelopment_HiramSinta.Models;
+using ApplicationDevelopment_HiramSinta.ViewModels;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace ApplicationDevelopment_HiramSinta.Controllers
+{
+    public class ItemController : Controller
+    {
+        private readonly AppDbContext _context;
+        private readonly IWebHostEnvironment _environment;
+
+        public ItemController(AppDbContext context, IWebHostEnvironment environment)
+        {
+            _context = context;
+            _environment = environment;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            var items = await _context.Item.ToListAsync();
+            return View(items);
+        }
+
+        public IActionResult Create()
+        {
+            return View("CreateTab", new ItemFormViewModel());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(ItemFormViewModel vm)
+        {
+            if (!ModelState.IsValid)
+                return View("CreateTab", vm);
+
+            string? savedImageUrl = null;
+
+            if (vm.ImageFile != null && vm.ImageFile.Length > 0)
+            {
+                string uploadsFolder = Path.Combine(_environment.WebRootPath, "images", "items");
+                Directory.CreateDirectory(uploadsFolder);
+
+                string extension = Path.GetExtension(vm.ImageFile.FileName);
+                string uniqueFileName = $"{Guid.NewGuid()}{extension}";
+                string filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                using (var fileStream = new FileStream(filePath, FileMode.Create))
+                {
+                    await vm.ImageFile.CopyToAsync(fileStream);
+                }
+
+                savedImageUrl = $"/images/items/{uniqueFileName}";
+            }
+
+            var item = new Item
+            {
+                Title = vm.Title,
+                Quantity = vm.Quantity,
+                Description = vm.Description,
+                Price = vm.Price,
+                ImageUrl = savedImageUrl
+            };
+
+            _context.Item.Add(item);
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int? id)
+        {
+            if (id == null) return NotFound();
+
+            var item = await _context.Item.FindAsync(id);
+            if (item == null) return NotFound();
+
+            var vm = new ItemFormViewModel
+            {
+                Id = item.Id,
+                Title = item.Title,
+                Quantity = item.Quantity,
+                Description = item.Description,
+                Price = item.Price,
+                ImageUrl = item.ImageUrl
+            };
+
+            return View("EditTab", vm);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, ItemFormViewModel vm)
+        {
+            if (id != vm.Id) return NotFound();
+
+            var item = await _context.Item.FindAsync(id);
+            if (item == null) return NotFound();
+
+            if (!ModelState.IsValid)
+            {
+                vm.ImageUrl = item.ImageUrl;
+                return View("EditTab", vm);
+            }
+
+            item.Title = vm.Title;
+            item.Quantity = vm.Quantity;
+            item.Description = vm.Description;
+            item.Price = vm.Price;
+
+            if (vm.ImageFile != null && vm.ImageFile.Length > 0)
+            {
+                string uploadsFolder = Path.Combine(_environment.WebRootPath, "images", "items");
+                Directory.CreateDirectory(uploadsFolder);
+
+                string extension = Path.GetExtension(vm.ImageFile.FileName);
+                string uniqueFileName = $"{Guid.NewGuid()}{extension}";
+                string filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                using (var fileStream = new FileStream(filePath, FileMode.Create))
+                {
+                    await vm.ImageFile.CopyToAsync(fileStream);
+                }
+
+                item.ImageUrl = $"/images/items/{uniqueFileName}";
+            }
+
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var item = await _context.Item.FindAsync(id);
+            if (item != null)
+            {
+                _context.Item.Remove(item);
+                await _context.SaveChangesAsync();
+            }
+            return RedirectToAction(nameof(Index));
+        }
+    }
+}
