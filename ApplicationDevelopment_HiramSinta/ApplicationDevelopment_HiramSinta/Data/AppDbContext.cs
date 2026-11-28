@@ -9,8 +9,8 @@ namespace ApplicationDevelopment_HiramSinta.Data
             {
             }
 
-            public DbSet<Item> Products => Set<Item>();
+            public DbSet<Item> Item => Set<Item>();
+            public DbSet<Service> Services => Set<Service>();
 
-        public DbSet<Item> Item {get; set;}
         }
 }

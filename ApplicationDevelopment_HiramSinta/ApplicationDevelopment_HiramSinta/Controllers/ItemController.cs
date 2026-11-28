@@ -19,7 +19,18 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var items = await _context.Item.ToListAsync();
+            var items = await _context.Item
+                .Select(i => new ItemFormViewModel
+                {
+                    Id = i.Id,
+                    Title = i.Title,
+                    Quantity = i.Quantity,
+                    Description = i.Description,
+                    Price = i.Price,
+                    ImageUrl = i.ImageUrl
+                })
+                .ToListAsync();
+
             return View(items);
         }
 
@@ -130,17 +141,33 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
             var item = await _context.Item.FindAsync(id);
             if (item != null)
             {
+                string? imageUrlToDelete = item.ImageUrl;
+
                 _context.Item.Remove(item);
                 await _context.SaveChangesAsync();
+
+                DeleteImageFile(imageUrlToDelete);
             }
             return RedirectToAction(nameof(Index));
+        }
+
+        private void DeleteImageFile(string? imageUrl)
+        {
+            if (string.IsNullOrWhiteSpace(imageUrl))
+                return;
+
+            string relativePath = imageUrl.TrimStart('~', '/').Replace('/', Path.DirectorySeparatorChar);
+            string fullPath = Path.Combine(_environment.WebRootPath, relativePath);
+
+            if (System.IO.File.Exists(fullPath))
+            {
+                System.IO.File.Delete(fullPath);
+            }
         }
     }
 }

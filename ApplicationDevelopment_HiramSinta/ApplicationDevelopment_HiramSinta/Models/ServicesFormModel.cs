@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace ApplicationDevelopment_HiramSinta.Models
+namespace ApplicationDevelopment_HiramSinta.ViewModels
 {
     public class ServicesFormModel
     {
@@ -19,5 +19,7 @@ namespace ApplicationDevelopment_HiramSinta.Models
         public string? ImageUrl { get; set; }
 
         public IFormFile? ImageFile { get; set; }
+        public int? UserId { get; set; }
+        public string? UserOwner { get; set; }
     }
 }

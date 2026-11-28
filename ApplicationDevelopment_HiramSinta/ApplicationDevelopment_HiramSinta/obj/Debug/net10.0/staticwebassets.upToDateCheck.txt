@@ -3,11 +3,15 @@ wwwroot\favicon.ico
 wwwroot\images\items\2014d620-1f6e-4db9-806b-0eb331c70554.jfif
 wwwroot\images\items\234432db-d69b-4788-8b97-627369b8640e.jpg
 wwwroot\images\items\3ef323a8-1f85-42ca-bb7a-f7af2af662c2.jfif
+wwwroot\images\items\82835dd4-0b87-4d01-a5c4-0673ec3a8ffc.jfif
 wwwroot\images\items\82d10de9-04cd-461f-b542-72bf97b99d91.jfif
 wwwroot\images\items\8ab5039b-4602-4fd0-b1f1-84ecf7e6e662.jfif
 wwwroot\images\items\b4dfab59-3f90-4d03-a744-a67386e79891.jfif
 wwwroot\images\items\b8af96f5-1562-4ae9-b2c3-0cd8a0c0cef1.jpg
 wwwroot\images\items\bd9b7a78-a7e7-4c44-b79d-660886642864.jfif
+wwwroot\images\items\e05ffb7b-d974-476a-9a52-915b37a2a7e8.jfif
+wwwroot\images\items\e34a375b-fc88-4ab1-81d2-f1f8797e5969.jfif
+wwwroot\images\services\de6a0180-c4e6-4a54-b24a-251c7c936d45.jfif
 wwwroot\js\site.js
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
