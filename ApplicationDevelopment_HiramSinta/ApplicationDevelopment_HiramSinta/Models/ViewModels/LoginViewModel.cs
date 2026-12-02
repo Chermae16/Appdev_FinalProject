@@ -8,7 +8,7 @@ namespace ApplicationDevelopment_HiramSinta.Models.ViewModels
         [EmailAddress(ErrorMessage = "Please enter a valid email address.")] //More on the email format?
         public string Email { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Student ID is required.")]
+        [Required(ErrorMessage = "Student ID is required."), StringLength(15, ErrorMessage = "Student ID must be YYYY-XXXXX-XX-0")]
         public string StudentId { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Password is required.")]

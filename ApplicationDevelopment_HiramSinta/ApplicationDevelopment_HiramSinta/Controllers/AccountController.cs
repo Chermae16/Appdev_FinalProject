@@ -1,6 +1,5 @@
 ﻿using ApplicationDevelopment_HiramSinta.Models;
 using ApplicationDevelopment_HiramSinta.Models.ViewModels;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -101,6 +100,12 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
                 }
             }
             return View(model);
+        }
+
+        public async Task<IActionResult> Logout()
+        {
+            await signInManager.SignOutAsync();
+            return RedirectToAction("Login", "Account");
         }
     }
 }
