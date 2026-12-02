@@ -34,6 +34,15 @@
                         </li>
                     </ul>
                 </div>
+                <div class="dropdown">
+                    <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                     New Post
+                    </button>
+                         <ul class="dropdown-menu dropdown-menu-end">
+                           <li><a class="dropdown-item" asp-controller="Item" asp-action="Create">New Item Post</a></li>
+                           <li><a class="dropdown-item" asp-controller="Service" asp-action="Create">New Service Post</a></li>
+                         </ul>
+                </div>
             </div>
         </nav>
     </header>
