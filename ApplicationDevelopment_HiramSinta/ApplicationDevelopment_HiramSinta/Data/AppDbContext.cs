@@ -5,11 +5,14 @@ using ApplicationDevelopment_HiramSinta.Models;
 namespace ApplicationDevelopment_HiramSinta.Data
 {
     public class AppDbContext : IdentityDbContext<UserModel>
-    {
-        public AppDbContext(DbContextOptions options) : base(options)
         {
-        }
+        public AppDbContext(DbContextOptions options) : base(options)
+            {
+            }
 
         public DbSet<RequestsModel> Requests { get; set; }
+        public DbSet<Item> Item => Set<Item>();
+        public DbSet<Service> Services => Set<Service>();
+        public DbSet<BorrowModel> Borrows { get; set; }
     }
 }

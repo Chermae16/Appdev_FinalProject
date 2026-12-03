@@ -1,0 +1,63 @@
+﻿@model IEnumerable<ApplicationDevelopment_HiramSinta.ViewModels.ServicesFormModel>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<style>
+    .pic { display: none; }
+    input:checked + label + .pic { display: block; }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Index</h1>
+</div>
+
+<div class="row row-cols-1 g-4">
+    @foreach (var service in Model)
+    {
+        var id = $"pic_{service.Id}";
+
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h4 class="card-title mb-0">@Html.DisplayFor(modelItem => service.Title)</h4>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(service.ImageUrl))
+                    {
+                        <input type="checkbox" id="@id" hidden>
+                        <label for="@id">View photo</label>
+                        <div class="pic">
+                            <img src="@service.ImageUrl" alt="preview" width="200">
+                        </div>
+                       }
+
+                    <p class="card-text">
+                        @Html.DisplayFor(modelItem => service.Description)
+                    </p>
+                    <h6 class="card-subtitle fw-bold">
+                        ₱@Html.DisplayFor(modelItem => service.Price) 
+                    </h6>
+                </div>
+                <div class="card-footer bg-transparent border-top-0 d-flex gap-2">
+                    <a asp-action="Edit" asp-route-id="@service.Id"
+                       class="btn btn-sm border"
+                       style="color: Black; border-color: Black;">
+                        Edit
+                    </a>
+
+                    <form asp-action="Delete" asp-route-id="@service.Id" method="post"
+                          onsubmit="return confirm('Do you want to delete this service?');" class="d-inline">
+                        <button type="submit"
+                                class="btn btn-sm border"
+                                style="color: Black; border-color: Black;">
+                            Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>

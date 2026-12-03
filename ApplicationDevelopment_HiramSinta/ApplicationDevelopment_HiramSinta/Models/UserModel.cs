@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using System.ComponentModel.DataAnnotations;
 
 namespace ApplicationDevelopment_HiramSinta.Models
 {
@@ -11,6 +12,12 @@ namespace ApplicationDevelopment_HiramSinta.Models
         public string StudentId { get; set; } = string.Empty;
         public string? IDPicturePath { get; set; } = string.Empty;
         public string AccountStatus { get; set; } = "Pending";
-        
+        public float? Rating { get; set; } = 0.0f;
+
+        public string? Department { get; set; } = string.Empty;
+        public string? CourseYearSec { get; set; } = string.Empty;
+        public string? Contact { get; set; } = string.Empty;
+        public string? SocialMedia { get; set; } = string.Empty;
+
     }
 }

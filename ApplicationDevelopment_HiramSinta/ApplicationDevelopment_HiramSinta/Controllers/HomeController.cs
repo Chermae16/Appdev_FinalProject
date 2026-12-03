@@ -1,6 +1,9 @@
+using ApplicationDevelopment_HiramSinta.Data;
 using ApplicationDevelopment_HiramSinta.Models;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 
 namespace ApplicationDevelopment_HiramSinta.Controllers
@@ -8,9 +11,62 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
     [Authorize] //Comment to test w/o login
     public class HomeController : Controller
     {
-        public IActionResult Index()
+        private readonly AppDbContext _context;
+        private readonly UserManager<UserModel> _userManager;
+
+        public HomeController(AppDbContext context, UserManager<UserModel> userManager)
         {
-            return View();
+            _context = context;
+            _userManager = userManager;
+        }
+        public async Task<IActionResult> Index(string filter = "all")
+        {
+            var feed = new List<Object>();
+            var ItemQuery = _context.Item.Include(i => i.User).AsQueryable();
+            var ServiceQuery = _context.Services.Include(s => s.User).AsQueryable();
+            var ReqQuery = _context.Requests.Include(r => r.User).AsQueryable();
+
+            //Include joins the users table; AsQueryable means don't run the query yet, imma still add more where conditions 
+
+            switch (filter)
+            {
+                case "items":
+                    feed.AddRange(await ItemQuery.ToListAsync());
+                    break;
+
+                case "services":
+                    feed.AddRange(await ServiceQuery.ToListAsync());
+                    break;
+
+                case "requests":
+                    ReqQuery = ReqQuery.Where(r => !r.isUrgent);
+                    feed.AddRange(await ReqQuery.ToListAsync());
+                    break;
+
+                case "urgent":
+                    ReqQuery = ReqQuery.Where(r => r.isUrgent);
+                    feed.AddRange(await ReqQuery.ToListAsync());
+                    break;
+
+                default:
+                    feed.AddRange(await ItemQuery.ToListAsync());
+                    feed.AddRange(await ServiceQuery.ToListAsync());
+                    feed.AddRange(await ReqQuery.ToListAsync());
+                    break;
+            }
+
+            var sortedFeed = feed.OrderByDescending(item => item switch
+            {
+                RequestsModel r => r.CreatedAt,
+                Item i => i.PostedAt,
+                Service s => s.PostedAt,
+                _ => DateTime.MinValue
+            }).ToList();
+            
+            //default sort newest to oldest by createdAt
+            //If u add more models youll have to make r switch {RequestModel request => request.CreatedAt, OtherModel other => other.CreatedAt, _ => DateTime.MinValue} to sort by createdAt???
+
+            return View(sortedFeed);
         }
 
         public IActionResult Privacy()

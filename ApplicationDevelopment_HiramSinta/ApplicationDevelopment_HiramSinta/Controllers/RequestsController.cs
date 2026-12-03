@@ -26,7 +26,6 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
             var query = _context.Requests.Include(r => r.User).AsQueryable();
             //Include joins the users table; AsQueryable means don't run the query yet, imma still add more where conditions 
 
-
             switch (filter)
             {
                 //Insert Item and Services case here
@@ -112,11 +111,11 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit (int id)
         {
+            if (id == null) return NotFound();
+
             var request = await _context.Requests.FindAsync(id);
-            if (request == null)
-            {
-                return NotFound();
-            }
+            if (request == null) return NotFound();
+
 
             if (request.UserId != _userManager.GetUserId(User)) return Forbid();
             //Along with [Authorize] so only the user can edit it (viewing form part)

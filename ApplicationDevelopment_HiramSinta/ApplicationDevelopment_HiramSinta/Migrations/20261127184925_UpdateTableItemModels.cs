@@ -5,14 +5,14 @@
 namespace ApplicationDevelopment_HiramSinta.Migrations
 {
     /// <inheritdoc />
-    public partial class AddPicture : Migration
+    public partial class UpdateTableItemModels : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AddColumn<string>(
-                name: "IDPicturePath",
-                table: "AspNetUsers",
+                name: "ImageUrl",
+                table: "Item",
                 type: "nvarchar(max)",
                 nullable: true);
         }
@@ -21,8 +21,8 @@ namespace ApplicationDevelopment_HiramSinta.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropColumn(
-                name: "IDPicturePath",
-                table: "AspNetUsers");
+                name: "ImageUrl",
+                table: "Item");
         }
     }
 }

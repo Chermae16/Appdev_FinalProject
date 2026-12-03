@@ -14,6 +14,7 @@ namespace ApplicationDevelopment_HiramSinta.Models
 
         public bool isUrgent { get; set; }
         public bool isAccepted { get; set; } = false;
+        public bool isCompleted { get; set; } = false;
 
         public string? PhotoPath { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.Now;

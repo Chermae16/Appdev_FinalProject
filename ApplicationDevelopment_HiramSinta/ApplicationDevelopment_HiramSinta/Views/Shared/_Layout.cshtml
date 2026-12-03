@@ -32,6 +32,15 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Requests" asp-action="Index">Browse</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Item" asp-action="Index">ITEMS</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Service" asp-action="Index">SERVICES</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Browse" asp-action="Index">BROWSE</a>
+                        </li>
                     </ul>
 
                     <ul class="navbar-nav ms-auto"> <!--For right-aligned buttons-->
@@ -40,7 +49,8 @@
                                 New Post
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                                <!--Add services and items here-->
+                                <li><a class="dropdown-item" asp-controller="Item" asp-action="Create">Items</a></li>
+                                <li><a class="dropdown-item" asp-controller="Service" asp-action="Create">Services</a></li>
                                 <li><a class="dropdown-item" asp-controller="Requests" asp-action="Create">Requests</a></li>
                                 <li><a class="dropdown-item" asp-controller="Requests" asp-action="Create_Urgent">Urgent Requests</a></li>
                             </ul>

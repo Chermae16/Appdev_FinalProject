@@ -13,9 +13,11 @@ namespace ApplicationDevelopment_HiramSinta
 
             builder.Services.AddControllersWithViews();
 
-            //To connect to database
+            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+
             builder.Services.AddDbContext<AppDbContext>(options =>
-                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+                options.UseSqlServer(connectionString));
 
             //Identity Settings
             builder.Services.AddIdentity<UserModel, IdentityRole>(options =>
