@@ -1,6 +1,3 @@
-wwwroot/images/items/*
-wwwroot/images/services/*
-ApplicationDevelopment_HiramSinta/ApplicationDevelopment_HiramSinta/wwwroot/images/items/*
-ApplicationDevelopment_HiramSinta/ApplicationDevelopment_HiramSinta/wwwroot/images/services/*
-**/wwwroot/images/items/*
-**/wwwroot/images/services/*
+.vs
+**/bin/
+**/obj/

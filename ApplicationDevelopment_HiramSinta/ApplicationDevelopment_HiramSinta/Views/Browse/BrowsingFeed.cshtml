@@ -1,0 +1,97 @@
+﻿@model ApplicationDevelopment_HiramSinta.ViewModels.BrowseViewModel
+
+@{
+    ViewData["Title"] = "BrowsingFeed";
+}
+
+<!-- CSS para itago ang preview photo hangga't hindi naka-check ang "View photo" -->
+<style>
+    .pic { display: none; }
+    input:checked + label + .pic { display: block; }
+</style>
+
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Browse</h1>
+</div>
+
+<!-- Search Form: nagpapasa ng GET request papunta sa BrowseController.Index?searchTerm=... -->
+<form asp-controller="Browse" asp-action="Index" method="get" class="mb-4">
+    <div class="input-group">
+        <input type="text"
+               name="searchTerm"
+               value="@Model.SearchTerm"
+               class="form-control"
+               placeholder="Search items and services..." />
+        <button type="submit">Search</button>
+    </div>
+</form>
+
+<!-- Main Feed Grid: magkahalong Items at Services -->
+@if (Model.FeedItems.Any())
+{
+    <div class="row row-cols-1 g-4">
+        @foreach (var entry in Model.FeedItems)
+        {
+            <!-- Natatanging checkbox ID (pic_s_1 vs pic_i_1) para hindi mag-conflict ang photo toggle -->
+            var picId = entry.IsService ? $"pic_s_{entry.Id}" : $"pic_i_{entry.Id}";
+
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <!-- Card Header: Title at Quantity (sa Item lang ipinapakita ang Quantity) -->
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h4 class="card-title mb-0">@entry.Title</h4>
+                            @if (!entry.IsService)
+                            {
+                                <span>@entry.Quantity available</span>
+                            }
+                        </div>
+
+                        <!-- Collapsible Image Preview kung may naka-save na ImageUrl -->
+                        @if (!string.IsNullOrWhiteSpace(entry.ImageUrl))
+                        {
+                            <input type="checkbox" id="@picId" hidden>
+                            <label for="@picId" style="cursor: pointer;">View photo</label>
+                            <div class="pic">
+                                <img src="@entry.ImageUrl" alt="preview" width="200">
+                            </div>
+                        }
+
+                        <!-- Description ng Item o Service -->
+                        <p class="card-text mt-2">
+                            @entry.Description
+                        </p>
+
+                        <!-- Price Format: plain price sa Service, may "/ day" sa Item -->
+                        @if (entry.IsService)
+                        {
+                            <h6 class="card-subtitle fw-bold">
+                                ₱@entry.Price
+                            </h6>
+                        }
+                        else
+                        {
+                            <h6 class="card-subtitle fw-bold">
+                                ₱@entry.Price / day
+                            </h6>
+                        }
+                    </div>
+
+                    <!-- Card Footer: parehong Request to Borrow button para sa Item at Service -->
+                    <div class="card-footer bg-transparent border-top-0 d-flex gap-2">
+                        <a class="btn btn-sm border"
+                           style="color: Black; border-color: Black;">
+                            Request to Borrow
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <!-- Fallback message kapag walang tumugma sa sinearch -->
+    <p class="text-muted">No matching items or services found.</p>
+}
