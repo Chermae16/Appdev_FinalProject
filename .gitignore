@@ -489,3 +489,4 @@ $RECYCLE.BIN/
 *.jfif
 *.csprof
 *.csproj
+*.csproj.user
