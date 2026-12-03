@@ -485,7 +485,8 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Additional Ignore
 **/wwwroot/images/
 *.jfif
-*.csproj
 *.csproj.user
