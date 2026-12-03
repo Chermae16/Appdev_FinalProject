@@ -483,3 +483,4 @@ $RECYCLE.BIN/
 
 #Custom Additional gitignore stuff
 ApplicationDevelopment_HiramSinta/ApplicationDevelopment_HiramSinta/wwwroot/images/
+*.csproj
