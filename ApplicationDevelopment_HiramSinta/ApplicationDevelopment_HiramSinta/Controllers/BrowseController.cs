@@ -15,14 +15,13 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
             _context = context;
         }
 
-        // Tumakbo kapag binuksan ang /Browse o nag-submit ng search form
         public async Task<IActionResult> Index(string? searchTerm = null)
         {
-            // 1. Ihanda ang base queries nang hindi pa ine-execute sa database
+            //Prepparation ng base queries nang hindi pa ine-execute sa database
             var itemQuery = _context.Item.AsQueryable();
             var serviceQuery = _context.Services.AsQueryable();
 
-            // 2. Kapag may tinype sa search bar, i-filter ang parehong Item at Services
+            //Kapag may tinype si user sa search bar, i-filter parehong Item at Services kung ung sinearch is nasa title or description
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
                 itemQuery = itemQuery.Where(i =>
@@ -34,7 +33,7 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
                     (s.Description != null && s.Description.Contains(searchTerm)));
             }
 
-            // 3. Kunin ang matching Items at i-convert sa BrowseFeedItemViewModel (IsService = false)
+            //Basta kinukuha ang matching Items at kino-convert sa BrowseFeedItemViewModel (IsService = false)
             var mappedItems = await itemQuery
                 .Select(i => new BrowseFeedItemViewModel
                 {
@@ -48,7 +47,7 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
                 })
                 .ToListAsync();
 
-            // 4. Kunin ang matching Services at i-convert sa BrowseFeedItemViewModel (IsService = true)
+            // Same sa items lng din (IsService = true)
             var mappedServices = await serviceQuery
                 .Select(s => new BrowseFeedItemViewModel
                 {
@@ -62,17 +61,17 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
                 })
                 .ToListAsync();
 
-            // 5. Pagsamahin ang dalawang listahan sa iisang collection
+            //Pinagsasama yung list of items and services sa iisang collection
             var combinedFeed = mappedItems.Concat(mappedServices).ToList();
 
-            // 6. I-shuffle (Fisher-Yates algorithm) para magkakahalo-halo nang random ang Items at Services
+            //I-shuffle sila rito, para magkakahalo-halo nang random ang Items at Services
             for (int i = combinedFeed.Count - 1; i > 0; i--)
             {
                 int j = Random.Shared.Next(i + 1);
                 (combinedFeed[i], combinedFeed[j]) = (combinedFeed[j], combinedFeed[i]);
             }
 
-            // 7. Ibalot sa BrowseViewModel at ipasa sa BrowsingFeed.cshtml
+            // Ilagay sa BrowseViewModel tas tsaka ipasa sa BrowsingFeed.cshtml
             var viewModel = new BrowseViewModel
             {
                 SearchTerm = searchTerm,
