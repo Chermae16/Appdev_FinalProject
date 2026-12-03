@@ -488,3 +488,5 @@ $RECYCLE.BIN/
 **/wwwroot/images/
 *.jfif
 *.csprof
+*.csproj
+*.csproj.user
