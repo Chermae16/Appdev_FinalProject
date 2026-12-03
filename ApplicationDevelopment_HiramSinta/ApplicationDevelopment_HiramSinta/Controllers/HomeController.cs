@@ -5,7 +5,7 @@ using System.Diagnostics;
 
 namespace ApplicationDevelopment_HiramSinta.Controllers
 {
-    [Authorize]
+    [Authorize] //Comment to test w/o login
     public class HomeController : Controller
     {
         public IActionResult Index()

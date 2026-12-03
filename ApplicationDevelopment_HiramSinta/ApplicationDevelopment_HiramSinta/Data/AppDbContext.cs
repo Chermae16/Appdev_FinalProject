@@ -8,7 +8,8 @@ namespace ApplicationDevelopment_HiramSinta.Data
     {
         public AppDbContext(DbContextOptions options) : base(options)
         {
-
         }
+
+        public DbSet<RequestsModel> Requests { get; set; }
     }
 }

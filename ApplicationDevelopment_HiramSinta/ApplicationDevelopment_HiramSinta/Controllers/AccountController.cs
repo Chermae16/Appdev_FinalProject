@@ -26,18 +26,36 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
         {
             if (ModelState.IsValid)
             {
-                var result = await signInManager.PasswordSignInAsync(model.StudentId, model.Password, false, false);
-                //Checks if the StudentID and Password is correct, the two false are for "Remember Me" and "Lockout on Failure"
+                var user = await userManager.FindByNameAsync(model.StudentId);
 
-                if (result.Succeeded)
+                if (user != null && user.Email == model.Email)
                 {
-                    return RedirectToAction("Index", "Home"); //main feed
+                    if (user.AccountStatus == "Pending")
+                    {
+                        ModelState.AddModelError(string.Empty, "Your account verification is still pending. Please wait for approval.");
+                        return View(model);
+                    }
+
+                    if (user.AccountStatus == "Rejected")
+                    {
+                        ModelState.AddModelError(string.Empty, "Your account registration has been rejected. Please try again with a valid ID.");
+                        return View(model);
+                    }
+
+                    var result = await signInManager.PasswordSignInAsync(model.StudentId, model.Password, false, false);
+                    //Checks if the StudentID and Password is correct, the two false are for "Remember Me" and "Lockout on Failure"
+
+                    if (result.Succeeded)
+                    {
+                        if (await userManager.IsInRoleAsync(user, "Admin"))
+                        {
+                            return RedirectToAction("Dashboard", "Admin"); //If admin, to dashboard
+                        }
+                        return RedirectToAction("Index", "Home"); //main feed
+                    }
                 }
-                else
-                {
                     ModelState.AddModelError(string.Empty, "Email, Student ID, or Password is incorrect.");
                     return View(model);
-                }
             }
             return View(model);
         }
@@ -52,7 +70,15 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
         {
             if (ModelState.IsValid)
             {
-             
+                //Allows rejected users to be notified when trying to log in and register again
+                var existingUser = await userManager.FindByNameAsync(model.StudentId)
+                   ?? await userManager.FindByEmailAsync(model.Email);
+
+                if (existingUser != null && existingUser.AccountStatus == "Rejected")
+                {
+                    await userManager.DeleteAsync(existingUser);
+                }
+
                 string uploadFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "tempIDs"); //path to wwwroot/images/tempIDs
                 Directory.CreateDirectory(uploadFolder); //Creates the folder if it doesn't exist 
 
@@ -82,6 +108,7 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
 
                 if (result.Succeeded)
                 {
+                    TempData["SuccessMessage"] = "Registration submitted! Please wait for approval as we review your registration";
                     return RedirectToAction("Login", "Account");
                 }
                 else

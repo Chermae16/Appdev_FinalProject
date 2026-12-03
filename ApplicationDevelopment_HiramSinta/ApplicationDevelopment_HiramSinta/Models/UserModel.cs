@@ -10,7 +10,7 @@ namespace ApplicationDevelopment_HiramSinta.Models
         public string? Suffix { get; set; } // Optional 
         public string StudentId { get; set; } = string.Empty;
         public string? IDPicturePath { get; set; } = string.Empty;
-
-        //email and passwordHash are already at IdentityUser
+        public string AccountStatus { get; set; } = "Pending";
+        
     }
 }

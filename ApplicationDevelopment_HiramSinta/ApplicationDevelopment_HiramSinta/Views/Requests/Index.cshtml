@@ -1,0 +1,76 @@
+﻿@model IEnumerable<object>
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<UserModel> _userManager //honestly idk how this works- 
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<style>
+    .pic { display: none; }
+    input[type="checkbox"]:checked ~ .pic { display: block; }
+
+</style>
+
+<h2>Feed</h2>
+
+<p>
+    <a asp-action="Index" asp-route-filter="all">Browse</a> | 
+    <a asp-action="Index" asp-route-filter="requests">Requests</a> | 
+    <a asp-action="Index" asp-route-filter="urgent">Urgent Requests</a> | 
+</p>
+
+<hr />
+
+@foreach (var post in Model)
+{
+    if (post is RequestsModel req)
+    {
+        <div style="border: 1px solid; padding: 10px; margin-bottom: 10px;">
+            @if (req.isUrgent)
+            {
+                <strong style="color: red;">[URGENT REQUEST]</strong>
+                
+            } else
+            {
+                <strong>[REQUEST]</strong>
+            }
+
+            <strong>[@req.RequestType]</strong>
+            <h3>@req.Title</h3>
+
+            @if (!string.IsNullOrEmpty(req.PhotoPath))
+            {
+                <input type="checkbox" id="@req.RequestID" hidden />
+                <label for="@req.RequestID">View photo</label>
+
+                <div class="pic">
+                    <img src="@req.PhotoPath" alt="preview" width="200" />
+                </div>
+            }
+
+            <p>@req.Description</p>
+
+            @if (req.RequestType == "Item")
+            {
+                <p><strong>Quantity:</strong> @req.Quantity</p>
+            }
+
+            <p><strong>Needed By:</strong> @req.NeedBy.ToString("MMM dd, yyyy hh:mm tt")</p>
+            
+            <p> @req.User.FirstName @req.User.LastName (Insert Ratings Here)</p>
+
+            @if (req.UserId == _userManager.GetUserId(User)){ //Hides the buttons if you're not the user who posted; requires the inject thing?
+            <div style="margin-top: 8px;">
+                <a asp-controller="Requests" asp-action="Edit" asp-route-id="@req.RequestID" class="btn btn-sm border" style="color: Black; border-color: Black;">
+                    Edit
+                </a>
+            
+                <form asp-controller="Requests" asp-action="Delete" asp-route-id="@req.RequestID" method="post" style="display: inline;">
+                    <button type="submit" class="btn btn-sm border" onclick="return confirm('Are you sure you want to delete this request?');">Delete</button>
+                </form>
+            </div>
+            }
+        </div>
+    }
+}

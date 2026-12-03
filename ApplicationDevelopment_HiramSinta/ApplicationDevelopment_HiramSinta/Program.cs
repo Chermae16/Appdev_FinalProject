@@ -7,7 +7,7 @@ namespace ApplicationDevelopment_HiramSinta
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args) //Changed to async for the admin stuff below
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -17,7 +17,7 @@ namespace ApplicationDevelopment_HiramSinta
             builder.Services.AddDbContext<AppDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-            //Identity Settings?
+            //Identity Settings
             builder.Services.AddIdentity<UserModel, IdentityRole>(options =>
             {
                 options.Password.RequireNonAlphanumeric = false;
@@ -26,7 +26,7 @@ namespace ApplicationDevelopment_HiramSinta
                 options.Password.RequireDigit = false;
                 options.User.RequireUniqueEmail = true;
             })
-                .AddEntityFrameworkStores<AppDbContext>() //Connects Identity to Database?
+                .AddEntityFrameworkStores<AppDbContext>() //Connects Identity to Database
                 .AddDefaultTokenProviders(); //Needed for Forgot Password
 
             var app = builder.Build();
@@ -48,6 +48,30 @@ namespace ApplicationDevelopment_HiramSinta
                 name: "default",
                 pattern: "{controller=Account}/{action=Login}/{id?}") //Changed to Login
                 .WithStaticAssets();
+
+            //Creating Admin Role and Account
+            using (var scope = app.Services.CreateScope())
+            {
+                var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+                var userManager = scope.ServiceProvider.GetRequiredService<UserManager<UserModel>>();
+
+                //Creates "Admin" role if it doesn't exist
+                if (!await roleManager.RoleExistsAsync("Admin"))
+                {
+                    await roleManager.CreateAsync(new IdentityRole("Admin"));
+                }
+
+                //Creates a default Admin account if it doesn't exist
+                var adminEmail = "Adm1n_@gmail.com";
+                var adminUser = await userManager.FindByEmailAsync(adminEmail);
+
+                if (adminUser == null)
+                {
+                    adminUser = new UserModel { UserName = "ADMIN-0001-MN-0", Email = adminEmail, StudentId = "ADMIN-0001-MN-0", EmailConfirmed = true, AccountStatus = "Approved" };
+                    await userManager.CreateAsync(adminUser, "Admin@HiramSinta");
+                    await userManager.AddToRoleAsync(adminUser, "Admin");
+                }
+            }
 
             app.Run();
         }
