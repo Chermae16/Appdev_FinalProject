@@ -16,30 +16,81 @@
 </style>
 
 <p>
-    <a asp-action="Index" asp-route-filter="all">Browse</a> | 
-    <a asp-action="Index" asp-route-filter="items">Items</a> | 
-    <a asp-action="Index" asp-route-filter="services">Services</a> | 
-    <a asp-action="Index" asp-route-filter="requests">Requests</a> | 
-    <a asp-action="Index" asp-route-filter="urgent">Urgent Requests</a> | 
+    <a asp-action="Index" asp-route-filter="all" asp-route-searchTerm="@Context.Request.Query["searchTerm"]" asp-route-sortOrder="@Context.Request.Query["sortOrder"]">Browse</a> | 
+    <a asp-action="Index" asp-route-filter="items" asp-route-searchTerm="@Context.Request.Query["searchTerm"]" asp-route-sortOrder="@Context.Request.Query["sortOrder"]">Items</a> | 
+    <a asp-action="Index" asp-route-filter="services" asp-route-searchTerm="@Context.Request.Query["searchTerm"]" asp-route-sortOrder="@Context.Request.Query["sortOrder"]">Services</a> | 
+    <a asp-action="Index" asp-route-filter="requests" asp-route-searchTerm="@Context.Request.Query["searchTerm"]" asp-route-sortOrder="@Context.Request.Query["sortOrder"]">Requests</a> | 
+    <a asp-action="Index" asp-route-filter="urgent" asp-route-searchTerm="@Context.Request.Query["searchTerm"]" asp-route-sortOrder="@Context.Request.Query["sortOrder"]">Urgent Requests</a>
 </p>
 
 <hr />
+
+
+<form asp-controller="Home" asp-action="Index" method="get" class="mb-4">
+    @* Hidden inputs preserve the active tab and sort direction when submitting a search keyword *@
+    <input type="hidden" name="filter" value="@Context.Request.Query["filter"]" />
+    <input type="hidden" name="sortOrder" value="@Context.Request.Query["sortOrder"]" />
+    <div class="d-flex align-items-stretch gap-2">
+        <div class="input-group">
+            <input type="text"
+                   name="searchTerm"
+                   value="@Context.Request.Query["searchTerm"]"
+                   class="form-control"
+                   placeholder="Search items and services..." />
+            <button type="submit" class="btn border">Search</button>
+        </div>
+
+        <div class="dropdown">
+            <button class="btn btn-sm border dropdown-toggle h-100 text-nowrap" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                @(Context.Request.Query["sortOrder"] == "oldest" ? "Oldest to Newest" : "Newest to Oldest")
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                    @* Keeps current filter and searchTerm while switching sortOrder to "oldest" *@
+                    <a class="dropdown-item @(Context.Request.Query["sortOrder"] != "oldest" ? "active" : "")" 
+                       asp-action="Index"
+                       asp-route-filter="@Context.Request.Query["filter"]"
+                       asp-route-searchTerm="@Context.Request.Query["searchTerm"]"
+                       asp-route-sortOrder="newest">
+                        Newest to Oldest
+                    </a>
+                </li>
+
+                <li>
+                    @* Keeps current filter and searchTerm while switching sortOrder to "oldest" *@
+                    <a class="dropdown-item @(Context.Request.Query["sortOrder"] == "oldest" ? "active" : "")"
+                       asp-action="Index"
+                       asp-route-filter="@Context.Request.Query["filter"]"
+                       asp-route-searchTerm="@Context.Request.Query["searchTerm"]"
+                       asp-route-sortOrder="oldest">
+                        Oldest to Newest
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</form>
+
+
 
 @foreach (var post in Model)
 {
     if (post is RequestsModel req)
     {
-        <div style="border: 1px solid; padding: 10px; margin-bottom: 10px;">
-            @if (req.isUrgent)
-            {
-                <strong style="color: red;">[URGENT REQUEST]</strong>
+        <div class="card">
+            <div class="d-flex align-items-center gap-1">
+                @if (req.isUrgent)
+                {
+                    <strong style="color: red;">[URGENT REQUEST]</strong>
                 
-            } else
-            {
-                <strong>[REQUEST]</strong>
-            }
+                } else
+                {
+                    <strong>[REQUEST]</strong>
+                }
 
-            <strong>[@req.RequestType]</strong>
+                <strong>[@req.RequestType]</strong>
+            </div>
+
             <h3>@req.Title</h3>
 
             @if (!string.IsNullOrEmpty(req.PhotoPath))
@@ -79,9 +130,12 @@
 
      if (post is Item i)
     {
-        <div style="border: 1px solid; padding: 10px; margin-bottom: 10px;">
-           
-            <strong>[ITEM]</strong>
+        <div class="card">
+            <div style="display: flex; justify-content: space-between;">
+                <strong>[ITEM]</strong>
+                <span>@i.Quantity <label>Available</label></span>
+            </div>
+
             <h3>@i.Title</h3>
 
             @if (!string.IsNullOrEmpty(i.ImageUrl))
@@ -95,9 +149,8 @@
             }
 
             <p>@i.Description</p>
-            <span>@i.Quantity <label>Available </label></span>
 
-            <p><strong>Price:</strong> @i.Price</p>
+            <p><strong>Price:</strong> @i.Price / day</p>
 
             <p> @i.User.FirstName @i.User.LastName (Insert Ratings Here)</p>
 
@@ -112,13 +165,18 @@
                 </form>
             </div>
             }
+            else
+            {
+                <div style="margin-top: 8px;">
+                    <a class="btn btn-sm border" style="color: Black; border-color: Black;">Request to Borrow</a>
+                </div>
+            }
         </div>
     }
 
      if (post is Service s)
     {
-        <div style="border: 1px solid; padding: 10px; margin-bottom: 10px;">
-           
+        <div class="card">
             <strong>[SERVICE]</strong>
             <h3>@s.Title</h3>
 
@@ -156,4 +214,3 @@
 <form asp-controller="Account" asp-action="Logout" method="post" style="display: inline;">
     <button type="submit">Logout</button>
 </form> <!-- Dito muna logout -->
-

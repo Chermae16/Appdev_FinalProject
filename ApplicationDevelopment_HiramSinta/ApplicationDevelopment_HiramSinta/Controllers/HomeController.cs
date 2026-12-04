@@ -19,12 +19,27 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
             _context = context;
             _userManager = userManager;
         }
-        public async Task<IActionResult> Index(string filter = "all")
-        {
+        public async Task<IActionResult> Index(string filter = "all" , string searchTerm="" , string sortOrder = "newest")
+        { 
             var feed = new List<Object>();
             var ItemQuery = _context.Item.Include(i => i.User).AsQueryable();
             var ServiceQuery = _context.Services.Include(s => s.User).AsQueryable();
             var ReqQuery = _context.Requests.Include(r => r.User).AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                ItemQuery = ItemQuery.Where(i => // Filter items by title or non-null description
+                    i.Title.Contains(searchTerm) ||
+                    (i.Description != null && i.Description.Contains(searchTerm)));
+
+                ServiceQuery = ServiceQuery.Where(s => //same with items pero services
+                    s.Title.Contains(searchTerm) ||
+                    (s.Description != null && s.Description.Contains(searchTerm)));
+
+                ReqQuery = ReqQuery.Where(r => //same lng pero for request and urgent request
+                    r.Title.Contains(searchTerm) ||
+                    (r.Description != null && r.Description.Contains(searchTerm)));
+            }
 
             //Include joins the users table; AsQueryable means don't run the query yet, imma still add more where conditions 
 
@@ -55,13 +70,18 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
                     break;
             }
 
-            var sortedFeed = feed.OrderByDescending(item => item switch
+            DateTime GetPostDate(object post) => post switch //pulls the timestamp
             {
                 RequestsModel r => r.CreatedAt,
                 Item i => i.PostedAt,
                 Service s => s.PostedAt,
+
                 _ => DateTime.MinValue
-            }).ToList();
+            };
+
+            var sortedFeed = sortOrder == "oldest"
+            ? feed.OrderBy(GetPostDate).ToList() //sort oldest first if sortOrder equals oldest
+            : feed.OrderByDescending(GetPostDate).ToList(); //sort newest first otherwise
             
             //default sort newest to oldest by createdAt
             //If u add more models youll have to make r switch {RequestModel request => request.CreatedAt, OtherModel other => other.CreatedAt, _ => DateTime.MinValue} to sort by createdAt???

@@ -24,23 +24,6 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
             _userManager = userManager;
         }
 
-        public async Task<IActionResult> Index()
-        {
-            var items = await _context.Item
-                .Select(i => new ItemFormViewModel
-                {
-                    Id = i.Id,
-                    Title = i.Title,
-                    Quantity = i.Quantity,
-                    Description = i.Description,
-                    Price = i.Price,
-                    ImageUrl = i.ImageUrl
-                })
-                .ToListAsync();
-
-            return View(items);
-        }
-
         public IActionResult Create()
         {
             return View("CreateTab", new ItemFormViewModel());
@@ -90,7 +73,7 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
 
             _context.Item.Add(item);
             await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index", "Home");
         }
 
         [HttpGet]
@@ -157,7 +140,7 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
             }
 
             await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index", "Home");
         }
 
         public async Task<IActionResult> Delete(int id)
@@ -175,7 +158,7 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
 
             if (item.UserId != _userManager.GetUserId(User)) return Forbid();
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index", "Home");
         }
 
         private void DeleteImageFile(string? imageUrl)

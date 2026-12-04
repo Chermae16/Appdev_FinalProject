@@ -20,33 +20,6 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
             _context = context;
             _userManager = userManager;
         }
-        public async Task<IActionResult> Index(string filter = "all")
-        {
-            var feed = new List<Object>();
-            var query = _context.Requests.Include(r => r.User).AsQueryable();
-            //Include joins the users table; AsQueryable means don't run the query yet, imma still add more where conditions 
-
-            switch (filter)
-            {
-                //Insert Item and Services case here
-                case "requests":
-                    query = query.Where(r => !r.isUrgent);
-                    break;
-
-                case "urgent":
-                    query = query.Where(r => r.isUrgent);
-                    break;
-            }
-
-            feed.AddRange(await query.ToListAsync()); //Gives go signal to run query
-
-            var sortedFeed = feed.OrderByDescending(r => ((RequestsModel)r).CreatedAt).ToList(); //default sort newest to oldest by createdAt
-            //If u add more models youll have to make r switch {RequestModel request => request.CreatedAt, OtherModel other => other.CreatedAt, _ => DateTime.MinValue} to sort by createdAt???
-
-            return View(sortedFeed);
-        }
-
-        
 
         [HttpGet]
         public IActionResult Create()
