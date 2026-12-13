@@ -115,7 +115,6 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
                 Type = vm.ItemId.HasValue ? "Item" : "Service",
                 Quantity = vm.Type == "Service" ? 1 : vm.Quantity,
                 NeedBy = vm.NeedBy,
-                ReturnBy = vm.ReturnBy,
                 RequestedAt = DateTime.Now,
                 Status = "Pending",
                 Notes = vm.Notes,
