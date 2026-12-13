@@ -1,0 +1,32 @@
+﻿@model ApplicationDevelopment_HiramSinta.Models.ViewModels.AssistViewModel
+
+@{
+    ViewData["Title"] = "Assist Request";
+}
+
+<div class="d-flex gap-2">
+    <h3>@(ViewBag.isUrgent == true ? "[URGENT REQUEST]" : "[REQUEST]") </h3>
+    <h3>@(ViewBag.RequestType == "Item" ? "[ITEM]" : "[SERVICE]") </h3>
+</div>
+<h2>@ViewBag.RequestTitle</h2>
+
+<form asp-action="AssistCreateForm" asp-controller="Borrowing" method="post">
+    @Html.AntiForgeryToken()
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <input type="hidden" asp-for="RequestId"/>
+
+    <div>
+        <label asp-for="Notes">Notes</label>
+        <input asp-for="Notes" class="form-control" />
+        <span asp-validation-for="Notes" class="text-danger"></span>
+    </div>
+
+    <button type="submit">Submit</button>
+    <a asp-action="Index" asp-controller="Home">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,10 +1,11 @@
-﻿using System.Security.Claims;
-using ApplicationDevelopment_HiramSinta.Data; 
+﻿using ApplicationDevelopment_HiramSinta.Data; 
 using ApplicationDevelopment_HiramSinta.Models;
 using ApplicationDevelopment_HiramSinta.Models.ViewModels;
+using Azure.Core;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace ApplicationDevelopment_HiramSinta.Controllers
 {
@@ -127,9 +128,29 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
             return RedirectToAction("Index", "Home");
         }
 
+        [HttpGet]
+        public async Task<IActionResult> AssistCreateForm(int requestId)
+        {
+            var req = await _context.Requests.FindAsync(requestId);
+            
+            if (req == null) return NotFound();
+
+            ViewBag.RequestTitle = req.Title;
+            ViewBag.RequestDescription = req.Description;
+            ViewBag.isUrgent = req.isUrgent;
+            ViewBag.RequestType = req.RequestType;
+
+            var vm = new AssistViewModel
+            {
+                RequestId = requestId
+            };
+
+            return View(vm);
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> AssistRequest(int requestId)
+        public async Task<IActionResult> AssistCreateForm(AssistViewModel vm)
         {
             var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(currentUserId))
@@ -137,17 +158,12 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
                 return Challenge();
             }
 
-            var requestPost = await _context.Requests.FindAsync(requestId);
-            if (requestPost == null)
-            {
-                return NotFound();
-            }
-
             var assist = new AssistModel
             {
-                RequestId = requestId,
+                RequestId = vm.RequestId,
                 HelperUserId = currentUserId,
                 Status = "Pending",
+                Notes = vm.Notes,
                 OfferedAt = DateTime.Now
             };
 
