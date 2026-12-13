@@ -84,14 +84,8 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
             : feed.OrderByDescending(GetPostDate).ToList(); //sort newest first otherwise
             
             //default sort newest to oldest by createdAt
-            //If u add more models youll have to make r switch {RequestModel request => request.CreatedAt, OtherModel other => other.CreatedAt, _ => DateTime.MinValue} to sort by createdAt???
 
             return View(sortedFeed);
-        }
-
-        public IActionResult Privacy()
-        {
-            return View();
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

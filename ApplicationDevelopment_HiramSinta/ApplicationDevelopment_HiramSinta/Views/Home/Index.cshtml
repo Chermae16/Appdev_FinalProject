@@ -115,7 +115,8 @@
 
             <p><strong>Needed By:</strong> @req.NeedBy.ToString("MMM dd, yyyy hh:mm tt")</p>
             
-            <p> @req.User.FirstName @req.User.LastName (Insert Ratings Here)</p>
+            <p> <a asp-controller="Profile" asp-action="Details" asp-route-id="@req.UserId" target="_blank" style="color: gray; ">@req.User.FirstName @req.User.LastName</a> 
+                @((req.User.Rating ?? 0.0f).ToString("F1")) Rating </p> <!--target="blank" lets u view in a new tab-->
 
             @if (req.UserId == _userManager.GetUserId(User)){ //Hides the buttons if you're not the user who posted; requires the inject thing?
             <div style="margin-top: 8px;">
@@ -167,7 +168,8 @@
 
             <p><strong>Price:</strong> @i.Price / day</p>
 
-            <p> @i.User.FirstName @i.User.LastName (Insert Ratings Here)</p>
+            <p><a asp-controller="Profile" asp-action="Details" asp-route-id="@i.UserId" target="_blank" style="color: gray;">@i.User.FirstName @i.User.LastName</a>
+                @((i.User.Rating ?? 0.0f).ToString("F1")) Rating </p>
 
             @if (i.UserId == _userManager.GetUserId(User)){ //Hides the buttons if you're not the user who posted; requires the inject thing?
             <div style="margin-top: 8px;">
@@ -219,7 +221,8 @@
 
             <p><strong>Price:</strong> @s.Price</p>
 
-            <p> @s.User.FirstName @s.User.LastName (Insert Ratings Here)</p>
+            <p><a asp-controller="Profile" asp-action="Details" asp-route-id="@s.UserId" target="_blank" style="color: gray;">@s.User.FirstName @s.User.LastName</a>
+                @((s.User.Rating ?? 0.0f).ToString("F1")) Rating</p>
 
             @if (s.UserId == _userManager.GetUserId(User)){ //Hides the buttons if you're not the user who posted; requires the inject thing?
             <div style="margin-top: 8px;">
@@ -243,7 +246,3 @@
         </div>
     }
 }
-
-<form asp-controller="Account" asp-action="Logout" method="post" style="display: inline;">
-    <button type="submit">Logout</button>
-</form> <!-- Dito muna logout -->
