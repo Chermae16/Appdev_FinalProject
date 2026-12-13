@@ -1,0 +1,38 @@
+﻿@model ApplicationDevelopment_HiramSinta.Models.ViewModels.ProfileViewModel
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h2>Edit Profile</h2>
+<form asp-controller="Profile" asp-action="Edit" method="post">
+
+    <div asp-validation-summary="All" style="color: red;"></div>
+
+    <div>
+        <label asp-for="Department">Department:</label>
+        <input asp-for="Department" class="form-control" />
+    </div>
+
+    <div>
+        <label asp-for="CourseYearSec">Course, Year, and Section (e.g., BSCS 2-1N):</label>
+        <input asp-for="CourseYearSec" class="form-control" />
+    </div>
+
+    <div>
+        <label asp-for="Contact">Contact Number:</label>
+        <input asp-for="Contact" class="form-control" />
+    </div>
+
+    <div>
+        <label asp-for="SocialMedia">Social Medias:</label>
+        <br />
+        <textarea asp-for="SocialMedia" rows="3" cols="100" class="form-control"></textarea>
+    </div>
+
+<br />
+
+<button type="submit">Save Changes</button>
+<a  asp-controller="Profile" asp-action="Details">Cancel</a>
+
+</form>
