@@ -2,6 +2,7 @@
 using ApplicationDevelopment_HiramSinta.Models.ViewModels;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace ApplicationDevelopment_HiramSinta.Controllers
 {
@@ -133,6 +134,48 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
         {
             await signInManager.SignOutAsync();
             return RedirectToAction("Login", "Account");
+        }
+
+        [HttpGet]
+        public IActionResult ForgotPassword()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(string studentId, string email, string newPassword)
+        {
+            if (string.IsNullOrWhiteSpace(studentId) || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(newPassword))
+            {
+                ModelState.AddModelError("", "All fields are required.");
+                return View();
+            }
+
+            var user = await userManager.Users
+                .FirstOrDefaultAsync(u => u.StudentId == studentId && u.Email == email);
+
+            if (user == null)
+            {
+                ModelState.AddModelError("", "No account matched that Student ID and Email.");
+                return View();
+            }
+
+            var resetToken = await userManager.GeneratePasswordResetTokenAsync(user);
+            var result = await userManager.ResetPasswordAsync(user, resetToken, newPassword);
+
+            if (result.Succeeded)
+            {
+                TempData["SuccessMessage"] = "Password reset successful! Try logging in again.";
+                return RedirectToAction("Login");
+            }
+
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError("", error.Description);
+            }
+
+            return View();
         }
     }
 }
