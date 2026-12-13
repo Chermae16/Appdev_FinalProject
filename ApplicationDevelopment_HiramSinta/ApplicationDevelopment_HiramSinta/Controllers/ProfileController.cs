@@ -13,12 +13,10 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
     [Authorize]
     public class ProfileController : Controller
     {
-        private readonly AppDbContext _context;
         private readonly UserManager<UserModel> _userManager;
 
-        public ProfileController(AppDbContext context, UserManager<UserModel> userManager)
+        public ProfileController(UserManager<UserModel> userManager)
         {
-            _context = context;
             _userManager = userManager;
         }
 
