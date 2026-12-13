@@ -135,9 +135,9 @@
                  <form asp-controller="Borrowing" asp-action="AssistRequest" method="post" style="display: inline;"> 
                      @Html.AntiForgeryToken()
                      <input type="hidden" name="requestId" value="@req.RequestID" />
-                     <button type="submit" class="btn btn-sm border" style="color: Black; border-color: Black;">
+                      <a asp-controller="Borrowing" asp-action="AssistCreateForm" asp-route-requestId="@req.RequestID" class="btn btn-sm border" style="color: Black; border-color: Black;">
                             Assist Request
-                     </button>
+                     </a>
                  </form>
             </div>
             }

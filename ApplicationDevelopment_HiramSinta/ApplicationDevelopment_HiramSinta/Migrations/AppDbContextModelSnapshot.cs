@@ -40,6 +40,9 @@ namespace ApplicationDevelopment_HiramSinta.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("OfferedAt")
                         .HasColumnType("datetime2");
 
@@ -95,7 +98,7 @@ namespace ApplicationDevelopment_HiramSinta.Migrations
                     b.Property<DateTime>("RequestedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("ReturnBy")
+                    b.Property<DateTime?>("ReturnBy")
                         .HasColumnType("datetime2");
 
                     b.Property<int?>("ServiceId")

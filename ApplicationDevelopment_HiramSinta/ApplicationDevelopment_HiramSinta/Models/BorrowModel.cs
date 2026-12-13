@@ -14,7 +14,7 @@ namespace ApplicationDevelopment_HiramSinta.Models
         public string Type { get; set; } = string.Empty;
         public int? Quantity { get; set; } = 1;
         public DateTime NeedBy { get; set; } 
-        public DateTime ReturnBy { get; set; }
+        public DateTime? ReturnBy { get; set; }
         public DateTime RequestedAt { get; set; } = DateTime.Now;
         public string Status { get; set; } = "Pending";
         public string? Notes { get; set; }

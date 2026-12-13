@@ -13,7 +13,8 @@ namespace ApplicationDevelopment_HiramSinta.Models
         public UserModel? HelperUser { get; set; }
         [Required]
         [StringLength(30)]
-        public string Status { get; set; } = "Pending"; 
+        public string Status { get; set; } = "Pending";
+        public string? Notes { get; set; }
         public DateTime OfferedAt { get; set; } = DateTime.Now;
         public DateTime? RespondedAt { get; set; }
         public DateTime? CompletedAt { get; set; }

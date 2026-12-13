@@ -49,12 +49,14 @@
         <span asp-validation-for="NeedBy" class="text-danger"></span>
     </div>
 
-    <div>
-        <label asp-for="ReturnBy">Return By</label>
-        <input asp-for="ReturnBy" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
-        <span asp-validation-for="ReturnBy" class="text-danger"></span>
-    </div>
-
+     @if (Model.Type == "Item")
+    {
+        <div>
+            <label asp-for="ReturnBy">Return By</label>
+            <input asp-for="ReturnBy" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+            <span asp-validation-for="ReturnBy" class="text-danger"></span>
+        </div>
+    }
     <div>
         <label asp-for="Notes">Notes</label>
         <input asp-for="Notes" class="form-control" />
