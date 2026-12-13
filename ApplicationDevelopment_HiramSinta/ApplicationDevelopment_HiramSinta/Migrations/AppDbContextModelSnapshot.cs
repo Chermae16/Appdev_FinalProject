@@ -22,6 +22,50 @@ namespace ApplicationDevelopment_HiramSinta.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("ApplicationDevelopment_HiramSinta.Models.AssistModel", b =>
+                {
+                    b.Property<int>("AssistId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AssistId"));
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("HelperRating")
+                        .HasColumnType("int");
+
+                    b.Property<string>("HelperUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("OfferedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("RequestId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RequestorRating")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("RespondedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("AssistId");
+
+                    b.HasIndex("HelperUserId");
+
+                    b.HasIndex("RequestId");
+
+                    b.ToTable("Assist");
+                });
+
             modelBuilder.Entity("ApplicationDevelopment_HiramSinta.Models.BorrowModel", b =>
                 {
                     b.Property<int>("BorrowId")
@@ -30,14 +74,32 @@ namespace ApplicationDevelopment_HiramSinta.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BorrowId"));
 
+                    b.Property<int?>("BorrowerRating")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ItemId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("NeedBy")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("OwnerRating")
+                        .HasColumnType("int");
 
                     b.Property<int?>("Quantity")
                         .HasColumnType("int");
 
+                    b.Property<DateTime>("RequestedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("ReturnBy")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("ServiceId")
+                        .HasColumnType("int");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -52,6 +114,10 @@ namespace ApplicationDevelopment_HiramSinta.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("BorrowId");
+
+                    b.HasIndex("ItemId");
+
+                    b.HasIndex("ServiceId");
 
                     b.HasIndex("UserId");
 
@@ -426,13 +492,44 @@ namespace ApplicationDevelopment_HiramSinta.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("ApplicationDevelopment_HiramSinta.Models.AssistModel", b =>
+                {
+                    b.HasOne("ApplicationDevelopment_HiramSinta.Models.UserModel", "HelperUser")
+                        .WithMany()
+                        .HasForeignKey("HelperUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ApplicationDevelopment_HiramSinta.Models.RequestsModel", "Request")
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("HelperUser");
+
+                    b.Navigation("Request");
+                });
+
             modelBuilder.Entity("ApplicationDevelopment_HiramSinta.Models.BorrowModel", b =>
                 {
+                    b.HasOne("ApplicationDevelopment_HiramSinta.Models.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId");
+
+                    b.HasOne("ApplicationDevelopment_HiramSinta.Models.Service", "Service")
+                        .WithMany()
+                        .HasForeignKey("ServiceId");
+
                     b.HasOne("ApplicationDevelopment_HiramSinta.Models.UserModel", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Item");
+
+                    b.Navigation("Service");
 
                     b.Navigation("User");
                 });
