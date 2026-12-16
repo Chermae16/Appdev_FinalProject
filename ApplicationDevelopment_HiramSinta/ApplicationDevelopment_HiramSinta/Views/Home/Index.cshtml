@@ -5,6 +5,8 @@
 
 @{
     ViewData["Title"] = "Home Feed";
+    var allBorrows = ViewBag.Borrows as List<ApplicationDevelopment_HiramSinta.Models.BorrowModel> ?? new();
+    var allAssists = ViewBag.Assists as List<ApplicationDevelopment_HiramSinta.Models.AssistModel> ?? new();
     var avgRatings = ViewBag.AvgRatingsByUser as Dictionary<string, double?> ?? new Dictionary<string, double?>();
 
     string FormatAvgRating(string? userId)
@@ -160,15 +162,39 @@
             }
             else
             {
-                <div style="margin-top: 8px;">
-                    <form asp-controller="Borrowing" asp-action="AssistRequest" method="post" style="display: inline;">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="requestId" value="@req.RequestID" />
-                        <a asp-controller="Borrowing" asp-action="AssistCreateForm" asp-route-requestId="@req.RequestID" class="btn btn-sm border" style="color: Black; border-color: Black;">
-                            Assist Request
-                        </a>
-                    </form>
-                </div>
+
+                var existingAssist = allAssists.FirstOrDefault(a =>
+                    a.RequestId == req.RequestID &&
+                    a.HelperUserId == _userManager.GetUserId(User));
+
+                if (existingAssist != null && !string.IsNullOrEmpty(existingAssist.Status))
+                {
+                    <p>Assist Status: <span class="badge bg-secondary ms-1"> @existingAssist.Status </span></p>
+                     
+                    if(existingAssist.Status == "Rejected" || existingAssist.Status == "Completed"){
+                         <div style="margin-top: 8px;">
+                            <form asp-controller="Borrowing" asp-action="AssistRequest" method="post" style="display: inline;"> 
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="requestId" value="@req.RequestID" />
+                                <a asp-controller="Borrowing" asp-action="AssistCreateForm" asp-route-requestId="@req.RequestID" class="btn btn-sm border" style="color: Black; border-color: Black;">
+                                    Assist Request
+                                </a>
+                            </form>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div style="margin-top: 8px;">
+                        <form asp-controller="Borrowing" asp-action="AssistRequest" method="post" style="display: inline;"> 
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="requestId" value="@req.RequestID" />
+                            <a asp-controller="Borrowing" asp-action="AssistCreateForm" asp-route-requestId="@req.RequestID" class="btn btn-sm border" style="color: Black; border-color: Black;">
+                                Assist Request
+                            </a>
+                        </form>
+                    </div>
+                }
             }
         </div>
     }
@@ -219,11 +245,33 @@
             }
             else if (i.Quantity > 0 && (i.IsAvailable ?? true))
             {
-                <div style="margin-top: 8px;">
-                    <a asp-controller="Borrowing" asp-action="BorrowingCreateForm" asp-route-itemId="@i.Id" class="btn btn-sm border" style="color: Black; border-color: Black;">
-                        Request to Borrow
-                    </a>
-                </div>
+                
+                var existingBorrows = allBorrows.FirstOrDefault(b =>
+                    b.ItemId == i.Id &&
+                    b.UserId == _userManager.GetUserId(User));
+
+                if (existingBorrows != null && !string.IsNullOrEmpty(existingBorrows.Status))
+                {
+                    <p>Request Status: <span class="badge bg-secondary ms-1"> @existingBorrows.Status </span></p>
+
+                    if(existingBorrows.Status == "Rejected" || existingBorrows.Status == "Completed")
+                    {
+                    <div style="margin-top: 8px;">
+                        <a asp-controller="Borrowing" asp-action="BorrowingCreateForm" asp-route-itemId="@i.Id" class="btn btn-sm border" style="color: Black; border-color: Black;">
+                            Request to Borrow
+                        </a>
+                    </div>
+                    }
+                }
+                else
+                {
+
+                    <div style="margin-top: 8px;">
+                        <a asp-controller="Borrowing" asp-action="BorrowingCreateForm" asp-route-itemId="@i.Id" class="btn btn-sm border" style="color: Black; border-color: Black;">
+                            Request to Borrow
+                        </a>
+                    </div>
+                }
             }
             else
             {
@@ -278,11 +326,31 @@
             }
             else
             {
-                <div style="margin-top: 8px;">
-                    <a asp-controller="Borrowing" asp-action="BorrowingCreateForm" asp-route-serviceId="@s.ServiceId" class="btn btn-sm border" style="color: Black; border-color: Black;">
-                        Request Service
-                    </a>
-                </div>
+                 var existingBorrows = allBorrows.FirstOrDefault(b =>
+                    b.ServiceId == s.ServiceId &&
+                    b.UserId == _userManager.GetUserId(User));
+
+                if (existingBorrows != null && !string.IsNullOrEmpty(existingBorrows.Status))
+                {
+                    <p>Request Status: <span class="badge bg-secondary ms-1"> @existingBorrows.Status </span></p>
+
+                    if(existingBorrows.Status == "Rejected" || existingBorrows.Status == "Completed")
+                    {
+                     <div style="margin-top: 8px;">
+                        <a asp-controller="Borrowing" asp-action="BorrowingCreateForm" asp-route-serviceId="@s.ServiceId" class="btn btn-sm border" style="color: Black; border-color: Black;">
+                            Request Service
+                        </a>
+                    </div>
+                    }
+                }
+                else
+                {
+                    <div style="margin-top: 8px;">
+                        <a asp-controller="Borrowing" asp-action="BorrowingCreateForm" asp-route-serviceId="@s.ServiceId" class="btn btn-sm border" style="color: Black; border-color: Black;">
+                            Request Service
+                        </a>
+                    </div>
+                }
             }
         </div>
     }

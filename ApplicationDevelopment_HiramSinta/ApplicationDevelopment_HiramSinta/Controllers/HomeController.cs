@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
+using System.Security.Claims;
 
 namespace ApplicationDevelopment_HiramSinta.Controllers
 {
@@ -19,8 +20,15 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
             _context = context;
             _userManager = userManager;
         }
-        public async Task<IActionResult> Index(string filter = "all", string searchTerm = "", string sortOrder = "newest")
+        public async Task<IActionResult> Index(string filter = "all" , string searchTerm="" , string sortOrder = "newest")
         {
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(currentUserId))
+            {
+                return Challenge();
+            }
+
             var feed = new List<Object>();
             var ItemQuery = _context.Item.Include(i => i.User).AsQueryable();
             var ServiceQuery = _context.Services.Include(s => s.User).AsQueryable();
@@ -82,6 +90,16 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
             var sortedFeed = sortOrder == "oldest"
             ? feed.OrderBy(GetPostDate).ToList() //sort oldest first if sortOrder equals oldest
             : feed.OrderByDescending(GetPostDate).ToList(); //sort newest first otherwise
+
+            ViewBag.Borrows = await _context.Borrows
+                .Where(b => b.UserId == currentUserId)
+                .OrderByDescending(b => b.RequestedAt)
+                .ToListAsync();
+
+            ViewBag.Assists = await _context.Assist
+                .Where(a => a.HelperUserId == currentUserId)
+                .OrderByDescending(a => a.OfferedAt)
+                .ToListAsync();
 
             //default sort newest to oldest by createdAt
 
