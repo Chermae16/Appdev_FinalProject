@@ -76,13 +76,14 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
                 };
                 _context.Requests.Add(request);
                 await _context.SaveChangesAsync();
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "Home",
+                    new { filter = model.isUrgent ? "urgent" : "requests" });
             }
-            return View(model.isUrgent ? "CreateUrgent" : "Create", model);
+            return View("Create", model);
         }
 
         [HttpGet]
-        public async Task<IActionResult> Edit (int id)
+        public async Task<IActionResult> Edit(int id)
         {
             if (id == null) return NotFound();
 
@@ -135,7 +136,7 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
             {
                 if (!string.IsNullOrEmpty(request.PhotoPath)) //Deletes old photo
                 {
-                    string oldFullPath = Path.Combine(Directory.GetCurrentDirectory(),"wwwroot",request.PhotoPath.TrimStart('/'));
+                    string oldFullPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", request.PhotoPath.TrimStart('/'));
 
                     if (System.IO.File.Exists(oldFullPath))
                     {
@@ -163,7 +164,7 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
             request.Quantity = model.Quantity;
             request.NeedBy = model.NeedBy;
             request.isUrgent = model.isUrgent;
-            
+
             await _context.SaveChangesAsync();
 
             return RedirectToAction("Index", "Home");
@@ -185,7 +186,7 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
             // Delete the image file from wwwroot
             if (!string.IsNullOrEmpty(request.PhotoPath))
             {
-                string fullPath = Path.Combine(Directory.GetCurrentDirectory(),"wwwroot", request.PhotoPath.TrimStart('/'));
+                string fullPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", request.PhotoPath.TrimStart('/'));
 
                 if (System.IO.File.Exists(fullPath))
                 {

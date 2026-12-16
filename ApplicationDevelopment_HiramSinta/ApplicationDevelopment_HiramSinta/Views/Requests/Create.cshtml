@@ -4,70 +4,89 @@
     ViewData["Title"] = "Create";
 }
 
-<h2>@(Model.isUrgent ? "Create New Urgent Request" : "Create New Request")</h2>
-<form asp-controller="Requests" asp-action="Create" method="post" enctype="multipart/form-data">
-    <input type="hidden" asp-for="isUrgent" />
+<link rel="stylesheet" href="~/css/item-create.css" asp-append-version="true" />
 
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="hs-page">
+    <div class="hs-bar"></div>
 
-    <div>
-        <label asp-for="Title">Title:</label>
-        <input asp-for="Title" class="form-control" />
-        <span asp-validation-for="Title" class="text-danger"></span>
+    <div class="hs-header">
+        <div class="hs-logo">HIRAM SINTA</div>
     </div>
 
-    <div class = "mb-3">
-        <label>Request Type</label>
-        <input type="radio" asp-for="RequestType" value="Item" onchange="toggleQuantity()"/> Item
-        <input type="radio" asp-for="RequestType" value="Service" onchange="toggleQuantity()"/> Service
-        <span asp-validation-for="RequestType" class="text-danger"></span>
+    <div class="hs-content">
+        <div class="hs-card">
+
+            <h2>@(Model.isUrgent ? "Create New Urgent Request" : "Create New Request")</h2>
+            <form asp-controller="Requests" asp-action="Create" method="post" enctype="multipart/form-data">
+                <input type="hidden" asp-for="isUrgent" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div>
+                    <label asp-for="Title">Title:</label>
+                    <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3 hs-type">
+                    <label>Request Type</label>
+                    <input type="radio" asp-for="RequestType" value="Item" onchange="toggleQuantity()" /> Item
+                    <input type="radio" asp-for="RequestType" value="Service" onchange="toggleQuantity()" /> Service
+                    <span asp-validation-for="RequestType" class="text-danger"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Description">Details:</label>
+                    <input asp-for="Description" class="form-control hs-details" />
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Quantity">Quantity:</label>
+                    <input asp-for="Quantity" class="form-control" />
+                    <span asp-validation-for="Quantity" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="NeedBy">Needed By:</label>
+                    <input asp-for="NeedBy" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-ddTHH:mm")" />
+                    <span asp-validation-for="NeedBy" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Photo" class="form-label">Upload Photo: (Optional) </label>
+                    <input asp-for="Photo" type="file" accept="image/*" class="form-control" />
+                    <span asp-validation-for="Photo" class="text-danger"></span>
+                </div>
+
+                <br />
+                <div class="hs-actions">
+                    <button type="submit" class="hs-btn">Post Request</button>
+                    <a asp-action="Index" asp-controller="Home" class="hs-btn">Cancel</a>
+                </div>
+
+            </form>
+
+        </div>
     </div>
 
-    <div>
-        <label asp-for="Description">Details:</label>
-        <input asp-for="Description" class="form-control" />
-        <span asp-validation-for="Description" class="text-danger"></span>
-    </div>
-
-    <div>
-        <label asp-for="Quantity">Quantity:</label>
-        <input asp-for="Quantity" class="form-control" />
-        <span asp-validation-for="Quantity" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="NeedBy">Needed By:</label>
-        <input asp-for="NeedBy" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-ddTHH:mm")" />
-        <span asp-validation-for="NeedBy" class="text-danger"></span> 
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Photo" class="form-label">Upload Photo: (Optional) </label>
-        <input asp-for="Photo" type="file" accept="image/*" class="form-control" />
-        <span asp-validation-for="Photo" class="text-danger"></span>
-    </div>
-
-<br />
-<button type="submit">Post Request</button>
-<a asp-action="Index" asp-controller="Home">Cancel</a>
-
-</form>
+    <div class="hs-bar"></div>
+</div>
 
 <script>
-	function toggleQuantity() {
-		var requestType = document.querySelector('input[name="RequestType"]:checked').value;
-		var quantityInput = document.querySelector('input[name="Quantity"]');
+    function toggleQuantity() {
+        var requestType = document.querySelector('input[name="RequestType"]:checked').value;
+        var quantityInput = document.querySelector('input[name="Quantity"]');
 		
         if (requestType === "Service") {
             quantityInput.value = 0;
-			quantityInput.readOnly = true;
+            quantityInput.readOnly = true;
             quantityInput.style.backgroundColor = '#e9ecef';
-		} else {
+        } else {
             quantityInput.min = 1;
             quantityInput.value = 1;
             quantityInput.readOnly = false;
             quantityInput.style.backgroundColor = '';
-		}
-	}
+        }
+    }
 </script>
-

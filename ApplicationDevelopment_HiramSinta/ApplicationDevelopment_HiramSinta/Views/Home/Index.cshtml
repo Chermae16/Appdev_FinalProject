@@ -4,213 +4,301 @@
 
 @{
     ViewData["Title"] = "Home Feed";
+    var activeTab = Context.Request.Query["filter"].ToString();
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome to Hiram Sinta!</h1>
-</div>
 
-<style>
-    .pic { display: none; }
-    input[type="checkbox"]:checked ~ .pic { display: block; }
-</style>
+<div class="hs-page">
+    <div class="hs-bar"></div>
 
-<p>
-    <a asp-action="Index" asp-route-filter="all" asp-route-searchTerm="@Context.Request.Query["searchTerm"]" asp-route-sortOrder="@Context.Request.Query["sortOrder"]">Browse</a> | 
-    <a asp-action="Index" asp-route-filter="items" asp-route-searchTerm="@Context.Request.Query["searchTerm"]" asp-route-sortOrder="@Context.Request.Query["sortOrder"]">Items</a> | 
-    <a asp-action="Index" asp-route-filter="services" asp-route-searchTerm="@Context.Request.Query["searchTerm"]" asp-route-sortOrder="@Context.Request.Query["sortOrder"]">Services</a> | 
-    <a asp-action="Index" asp-route-filter="requests" asp-route-searchTerm="@Context.Request.Query["searchTerm"]" asp-route-sortOrder="@Context.Request.Query["sortOrder"]">Requests</a> | 
-    <a asp-action="Index" asp-route-filter="urgent" asp-route-searchTerm="@Context.Request.Query["searchTerm"]" asp-route-sortOrder="@Context.Request.Query["sortOrder"]">Urgent Requests</a>
-</p>
-
-<hr />
-
-
-<form asp-controller="Home" asp-action="Index" method="get" class="mb-4">
-    @* Hidden inputs preserve the active tab and sort direction when submitting a search keyword *@
-    <input type="hidden" name="filter" value="@Context.Request.Query["filter"]" />
-    <input type="hidden" name="sortOrder" value="@Context.Request.Query["sortOrder"]" />
-    <div class="d-flex align-items-stretch gap-2">
-        <div class="input-group">
-            <input type="text"
-                   name="searchTerm"
-                   value="@Context.Request.Query["searchTerm"]"
-                   class="form-control"
-                   placeholder="Search items and services..." />
-            <button type="submit" class="btn border">Search</button>
+    <div class="hs-header">
+        <div class="text-center">
+            <h1 class="display-4"><span class="hs-hide">Welcome to </span>Hiram Sinta<span class="hs-hide">!</span></h1>
         </div>
-
-        <div class="dropdown">
-            <button class="btn btn-sm border dropdown-toggle h-100 text-nowrap" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                @(Context.Request.Query["sortOrder"] == "oldest" ? "Oldest to Newest" : "Newest to Oldest")
-            </button>
-            <ul class="dropdown-menu dropdown-menu-end">
-                <li>
-                    @* Keeps current filter and searchTerm while switching sortOrder to "oldest" *@
-                    <a class="dropdown-item @(Context.Request.Query["sortOrder"] != "oldest" ? "active" : "")" 
-                       asp-action="Index"
-                       asp-route-filter="@Context.Request.Query["filter"]"
-                       asp-route-searchTerm="@Context.Request.Query["searchTerm"]"
-                       asp-route-sortOrder="newest">
-                        Newest to Oldest
-                    </a>
-                </li>
-
-                <li>
-                    @* Keeps current filter and searchTerm while switching sortOrder to "oldest" *@
-                    <a class="dropdown-item @(Context.Request.Query["sortOrder"] == "oldest" ? "active" : "")"
-                       asp-action="Index"
-                       asp-route-filter="@Context.Request.Query["filter"]"
-                       asp-route-searchTerm="@Context.Request.Query["searchTerm"]"
-                       asp-route-sortOrder="oldest">
-                        Oldest to Newest
-                    </a>
-                </li>
-            </ul>
+        <div class="hs-actions">
+            <div class="dropdown">
+                <button class="hs-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">+ New Post</button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" asp-controller="Item" asp-action="Create">Item</a></li>
+                    <li><a class="dropdown-item" asp-controller="Service" asp-action="Create">Service</a></li>
+                    <li><a class="dropdown-item" asp-controller="Requests" asp-action="Create">Request</a></li>
+                    <li><a class="dropdown-item" asp-controller="Requests" asp-action="Create_Urgent">Urgent Request</a></li>
+                </ul>
+            </div>
+            <div class="hs-row">
+                @if (User.IsInRole("Admin"))
+                {
+                    <a class="hs-btn" asp-controller="Admin" asp-action="Dashboard">Admin Dashboard</a>
+                }
+                <a class="hs-btn" href="#">Profile</a>
+            </div>
         </div>
     </div>
-</form>
 
+    <div class="hs-content">
 
+        <style>
+            .pic {
+                display: none;
+            }
 
-@foreach (var post in Model)
-{
-    if (post is RequestsModel req)
-    {
-        <div class="card">
-            <div class="d-flex align-items-center gap-1">
-                @if (req.isUrgent)
-                {
-                    <strong style="color: red;">[URGENT REQUEST]</strong>
-                
-                } else
-                {
-                    <strong>[REQUEST]</strong>
+            input[type="checkbox"]:checked ~ .pic {
+                display: block;
+            }
+
+            /* Main Feed Grid - 3 posts per row */
+            .post-grid {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 24px;
+                width: 100%;
+            }
+
+                .post-grid > div {
+                    min-width: 0;
                 }
 
-                <strong>[@req.RequestType]</strong>
-            </div>
+                .post-grid .card {
+                    height: 100%;
+                }
+        </style>
 
-            <h3>@req.Title</h3>
+        <p class="hs-tabs">
+            <a class="@(activeTab == "" || activeTab == "all" ? "active" : "")" asp-action="Index" asp-route-filter="all" asp-route-searchTerm="@Context.Request.Query["searchTerm"]" asp-route-sortOrder="@Context.Request.Query["sortOrder"]">Browse</a> |
+            <a class="@(activeTab == "items" ? "active" : "")" asp-action="Index" asp-route-filter="items" asp-route-searchTerm="@Context.Request.Query["searchTerm"]" asp-route-sortOrder="@Context.Request.Query["sortOrder"]">Items</a> |
+            <a class="@(activeTab == "services" ? "active" : "")" asp-action="Index" asp-route-filter="services" asp-route-searchTerm="@Context.Request.Query["searchTerm"]" asp-route-sortOrder="@Context.Request.Query["sortOrder"]">Services</a> |
+            <a class="@(activeTab == "requests" ? "active" : "")" asp-action="Index" asp-route-filter="requests" asp-route-searchTerm="@Context.Request.Query["searchTerm"]" asp-route-sortOrder="@Context.Request.Query["sortOrder"]">Requests</a> |
+            <a class="@(activeTab == "urgent" ? "active" : "")" asp-action="Index" asp-route-filter="urgent" asp-route-searchTerm="@Context.Request.Query["searchTerm"]" asp-route-sortOrder="@Context.Request.Query["sortOrder"]">Urgent Requests</a>
+        </p>
 
-            @if (!string.IsNullOrEmpty(req.PhotoPath))
-            {
-                <input type="checkbox" id="@req.RequestID" hidden />
-                <label for="@req.RequestID">View photo</label>
+        <hr />
 
-                <div class="pic">
-                    <img src="@req.PhotoPath" alt="preview" width="200" />
+        <form asp-controller="Home" asp-action="Index" method="get" class="mb-4 hs-search">
+            @* Hidden inputs preserve the active tab and sort direction when submitting a search keyword *@
+            <input type="hidden" name="filter" value="@Context.Request.Query["filter"]" />
+            <input type="hidden" name="sortOrder" value="@Context.Request.Query["sortOrder"]" />
+
+            <div class="d-flex align-items-stretch gap-2 hs-toolbar">
+                <div class="input-group">
+                    <input type="text"
+                           name="searchTerm"
+                           value="@Context.Request.Query["searchTerm"]"
+                           class="form-control hs-search-input"
+                           placeholder="Search by Keywords" />
+                    <button type="submit" class="btn border">Search</button>
                 </div>
-            }
 
-            <p>@req.Description</p>
+                <div class="dropdown hs-filter">
+                    <button class="hs-filter-button" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="hs-filter-label">Filter</span>
+                        <span class="hs-filter-arrow"><span class="hs-chevron"></span></span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            @* Keeps current filter and searchTerm while switching sortOrder to "oldest" *@
+                            <a class="dropdown-item @(Context.Request.Query["sortOrder"] != "oldest" ? "active" : "")"
+                               asp-action="Index"
+                               asp-route-filter="@Context.Request.Query["filter"]"
+                               asp-route-searchTerm="@Context.Request.Query["searchTerm"]"
+                               asp-route-sortOrder="newest">
+                                Newest to Oldest
+                            </a>
+                        </li>
 
-            @if (req.RequestType == "Item")
-            {
-                <p><strong>Quantity:</strong> @req.Quantity</p>
-            }
-
-            <p><strong>Needed By:</strong> @req.NeedBy.ToString("MMM dd, yyyy hh:mm tt")</p>
-            
-            <p> @req.User.FirstName @req.User.LastName (Insert Ratings Here)</p>
-
-            @if (req.UserId == _userManager.GetUserId(User)){ //Hides the buttons if you're not the user who posted; requires the inject thing?
-            <div style="margin-top: 8px;">
-                <a asp-controller="Requests" asp-action="Edit" asp-route-id="@req.RequestID" class="btn btn-sm border" style="color: Black; border-color: Black;">
-                    Edit
-                </a>
-            
-                <form asp-controller="Requests" asp-action="Delete" asp-route-id="@req.RequestID" method="post" style="display: inline;">
-                    <button type="submit" class="btn btn-sm border" onclick="return confirm('Are you sure you want to delete this request?');">Delete</button>
-                </form>
+                        <li>
+                            @* Keeps current filter and searchTerm while switching sortOrder to "oldest" *@
+                            <a class="dropdown-item @(Context.Request.Query["sortOrder"] == "oldest" ? "active" : "")"
+                               asp-action="Index"
+                               asp-route-filter="@Context.Request.Query["filter"]"
+                               asp-route-searchTerm="@Context.Request.Query["searchTerm"]"
+                               asp-route-sortOrder="oldest">
+                                Oldest to Newest
+                            </a>
+                        </li>
+                    </ul>
+                </div>
             </div>
+        </form>
+
+        @if (!Model.Any())
+        {
+            <p class="hs-empty">Nothing to browse yet</p>
+        }
+
+        <div class="post-grid">
+            @foreach (var post in Model)
+            {
+                if (post is RequestsModel req)
+                {
+                    <div>
+                        <div class="card @(req.isUrgent ? "hs-urgent" : "")">
+                            <div style="display: flex; justify-content: space-between;">
+                                <div class="d-flex align-items-center gap-2">
+                                    @if (req.isUrgent)
+                                    {
+                                        <strong class="hs-tag" style="color: red;">Urgent</strong>
+                                    }
+                                    else
+                                    {
+                                        <strong class="hs-tag">Request</strong>
+                                    }
+
+                                    <strong class="hs-tag">@req.RequestType</strong>
+                                </div>
+
+                                @if (req.RequestType == "Item")
+                                {
+                                    <span>@req.Quantity <label>Needed</label></span>
+                                }
+                            </div>
+
+                            <h3>@req.Title</h3>
+
+                            @if (!string.IsNullOrEmpty(req.PhotoPath))
+                            {
+                                <input type="checkbox" id="req-@req.RequestID" hidden />
+                                <label for="req-@req.RequestID">View photo</label>
+
+                                <div class="pic">
+                                    <img src="@req.PhotoPath" alt="preview" width="200" />
+                                </div>
+                            }
+
+                            <p>@req.Description</p>
+
+                            <p><strong>Needed By:</strong> @req.NeedBy.ToString("MMM dd, yyyy hh:mm tt")</p>
+
+                            <div class="hs-foot">
+                                <p class="hs-user"> @req.User.FirstName @req.User.LastName (Insert Ratings Here)</p>
+
+                                @if (req.UserId == _userManager.GetUserId(User))
+                                { //Hides the buttons if you're not the user who posted; requires the inject thing?
+                                    <div style="margin-top: 8px;">
+                                        <a asp-controller="Requests" asp-action="Edit" asp-route-id="@req.RequestID" class="btn btn-sm border" style="color: Black; border-color: Black;">
+                                            Edit
+                                        </a>
+
+                                        <form asp-controller="Requests" asp-action="Delete" asp-route-id="@req.RequestID" method="post" style="display: inline;">
+                                            <button type="submit" class="btn btn-sm border" onclick="return confirm('Are you sure you want to delete this request?');">Delete</button>
+                                        </form>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div style="margin-top: 8px;">
+                                        <a class="btn btn-sm border" style="color: Black; border-color: Black;">Assist with Request</a>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                if (post is Item i)
+                {
+                    <div>
+                        <div class="card">
+                            <div style="display: flex; justify-content: space-between;">
+                                <strong class="hs-tag">[ITEM]</strong>
+                                <span>@i.Quantity <label>Available</label></span>
+                            </div>
+
+                            <h3>@i.Title</h3>
+
+                            @if (!string.IsNullOrEmpty(i.ImageUrl))
+                            {
+                                <input type="checkbox" id="item-@i.Id" hidden />
+                                <label for="item-@i.Id">View photo</label>
+
+                                <div class="pic">
+                                    <img src="@i.ImageUrl" alt="preview" width="200" />
+                                </div>
+                            }
+
+                            <p>@i.Description</p>
+
+                            <p class="hs-price"><strong class="hs-hide">Price:</strong> <span class="hs-amount">@i.Price</span> / day</p>
+
+                            <div class="hs-foot">
+                                <p class="hs-user"> @i.User.FirstName @i.User.LastName (Insert Ratings Here)</p>
+
+                                @if (i.UserId == _userManager.GetUserId(User))
+                                { //Hides the buttons if you're not the user who posted; requires the inject thing?
+                                    <div style="margin-top: 8px;">
+                                        <a asp-controller="Item" asp-action="Edit" asp-route-id="@i.Id" class="btn btn-sm border" style="color: Black; border-color: Black;">
+                                            Edit
+                                        </a>
+
+                                        <form asp-controller="Item" asp-action="Delete" asp-route-id="@i.Id" method="post" style="display: inline;">
+                                            <button type="submit" class="btn btn-sm border" onclick="return confirm('Are you sure you want to delete this item?');">Delete</button>
+                                        </form>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div style="margin-top: 8px;">
+                                        <a class="btn btn-sm border" style="color: Black; border-color: Black;">Request to Borrow</a>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                if (post is Service s)
+                {
+                    <div>
+                        <div class="card">
+                            <strong class="hs-tag">[SERVICE]</strong>
+                            <h3>@s.Title</h3>
+
+                            @if (!string.IsNullOrEmpty(s.ImageUrl))
+                            {
+                                <input type="checkbox" id="service-@s.ServiceId" hidden />
+                                <label for="service-@s.ServiceId">View photo</label>
+
+                                <div class="pic">
+                                    <img src="@s.ImageUrl" alt="preview" width="200" />
+                                </div>
+                            }
+
+                            <p>@s.Description</p>
+
+                            <p class="hs-price"><strong class="hs-hide">Price:</strong> <span class="hs-amount">@s.Price</span></p>
+
+                            <div class="hs-foot">
+                                <p class="hs-user"> @s.User.FirstName @s.User.LastName (Insert Ratings Here)</p>
+
+                                @if (s.UserId == _userManager.GetUserId(User))
+                                { //Hides the buttons if you're not the user who posted; requires the inject thing?
+                                    <div style="margin-top: 8px;">
+                                        <a asp-controller="Service" asp-action="Edit" asp-route-id="@s.ServiceId" class="btn btn-sm border" style="color: Black; border-color: Black;">
+                                            Edit
+                                        </a>
+
+                                        <form asp-controller="Service" asp-action="Delete" asp-route-id="@s.ServiceId" method="post" style="display: inline;">
+                                            <button type="submit" class="btn btn-sm border" onclick="return confirm('Are you sure you want to delete this item?');">Delete</button>
+                                        </form>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div style="margin-top: 8px;">
+                                        <a class="btn btn-sm border" style="color: Black; border-color: Black;">Request Service</a>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
             }
         </div>
-    }
 
-     if (post is Item i)
-    {
-        <div class="card">
-            <div style="display: flex; justify-content: space-between;">
-                <strong>[ITEM]</strong>
-                <span>@i.Quantity <label>Available</label></span>
-            </div>
+        <form asp-controller="Account" asp-action="Logout" method="post" style="display: inline;">
+            <button type="submit">Logout</button>
+        </form>
+        <!-- Dito muna logout -->
+    </div>
 
-            <h3>@i.Title</h3>
-
-            @if (!string.IsNullOrEmpty(i.ImageUrl))
-            {
-                <input type="checkbox" id="@i.Id" hidden />
-                <label for="@i.Id">View photo</label>
-
-                <div class="pic">
-                    <img src="@i.ImageUrl" alt="preview" width="200" />
-                </div>
-            }
-
-            <p>@i.Description</p>
-
-            <p><strong>Price:</strong> @i.Price / day</p>
-
-            <p> @i.User.FirstName @i.User.LastName (Insert Ratings Here)</p>
-
-            @if (i.UserId == _userManager.GetUserId(User)){ //Hides the buttons if you're not the user who posted; requires the inject thing?
-            <div style="margin-top: 8px;">
-                <a asp-controller="Item" asp-action="Edit" asp-route-id="@i.Id" class="btn btn-sm border" style="color: Black; border-color: Black;">
-                    Edit
-                </a>
-            
-                <form asp-controller="Item" asp-action="Delete" asp-route-id="@i.Id" method="post" style="display: inline;">
-                    <button type="submit" class="btn btn-sm border" onclick="return confirm('Are you sure you want to delete this item?');">Delete</button>
-                </form>
-            </div>
-            }
-            else
-            {
-                <div style="margin-top: 8px;">
-                    <a class="btn btn-sm border" style="color: Black; border-color: Black;">Request to Borrow</a>
-                </div>
-            }
-        </div>
-    }
-
-     if (post is Service s)
-    {
-        <div class="card">
-            <strong>[SERVICE]</strong>
-            <h3>@s.Title</h3>
-
-            @if (!string.IsNullOrEmpty(s.ImageUrl))
-            {
-                <input type="checkbox" id="@s.ServiceId" hidden />
-                <label for="@s.ServiceId">View photo</label>
-
-                <div class="pic">
-                    <img src="@s.ImageUrl" alt="preview" width="200" />
-                </div>
-            }
-
-            <p>@s.Description</p>
-
-            <p><strong>Price:</strong> @s.Price</p>
-
-            <p> @s.User.FirstName @s.User.LastName (Insert Ratings Here)</p>
-
-            @if (s.UserId == _userManager.GetUserId(User)){ //Hides the buttons if you're not the user who posted; requires the inject thing?
-            <div style="margin-top: 8px;">
-                <a asp-controller="Service" asp-action="Edit" asp-route-id="@s.ServiceId" class="btn btn-sm border" style="color: Black; border-color: Black;">
-                    Edit
-                </a>
-            
-                <form asp-controller="Service" asp-action="Delete" asp-route-id="@s.ServiceId" method="post" style="display: inline;">
-                    <button type="submit" class="btn btn-sm border" onclick="return confirm('Are you sure you want to delete this item?');">Delete</button>
-                </form>
-            </div>
-            }
-        </div>
-    }
-}
-
-<form asp-controller="Account" asp-action="Logout" method="post" style="display: inline;">
-    <button type="submit">Logout</button>
-</form> <!-- Dito muna logout -->
+    <div class="hs-bar"></div>
+</div>

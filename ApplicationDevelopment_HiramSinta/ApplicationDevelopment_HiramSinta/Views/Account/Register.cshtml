@@ -4,71 +4,143 @@
     ViewData["Title"] = "Register";
 }
 
-<h2>Hiram Sinta Register</h2>
-<form asp-controller="Account" asp-action="Register" method="post" enctype="multipart/form-data">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    
-    <div>
-        <label asp-for="FirstName">First Name:</label>
-        <input asp-for="FirstName" class="form-control" />
-        <span asp-validation-for="FirstName" class="text-danger"></span>
+<div class="register-page">
+
+    <div class="top-bar"></div>
+
+    <div class="register-content">
+
+        <div class="register-container">
+
+            <div class="register-header">
+
+                <div>
+                    <h1 class="logo">HIRAM SINTA</h1>
+                    <p class="logo-description">
+                        Pupian lend borrow and servicesPupian lend borrow and services
+                        <br>
+                        borrow and servicesPupian lend borrow and services
+                    </p>
+                </div>
+
+                <div class="upload-section">
+                    <label asp-for="IDPicture" class="id-picture-btn">
+                        Submit ID Picture
+                    </label>
+                </div>
+
+            </div>
+
+            <form asp-controller="Account"
+                  asp-action="Register"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger"></div>
+
+                <!-- ID PICTURE -->
+                <input asp-for="IDPicture"
+                       type="file"
+                       accept="image/*"
+                       class="file-input" />
+
+                <span asp-validation-for="IDPicture"
+                      class="text-danger"></span>
+
+                <!-- LAST NAME -->
+                <div class="register-group">
+                    <label asp-for="LastName">Last Name:</label>
+                    <input asp-for="LastName" class="form-control" />
+                    <span asp-validation-for="LastName"
+                          class="text-danger"></span>
+                </div>
+
+                <!-- FIRST NAME -->
+                <div class="register-group">
+                    <label asp-for="FirstName">First Name:</label>
+                    <input asp-for="FirstName" class="form-control" />
+                    <span asp-validation-for="FirstName"
+                          class="text-danger"></span>
+                </div>
+
+                <!-- MIDDLE NAME AND SUFFIX -->
+                <div class="register-row">
+
+                    <div class="register-group">
+                        <label asp-for="MiddleName">
+                            Middle Name (Optional):
+                        </label>
+                        <input asp-for="MiddleName" class="form-control" />
+                        <span asp-validation-for="MiddleName"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="register-group">
+                        <label asp-for="Suffix">
+                            Suffix (Optional):
+                        </label>
+                        <input asp-for="Suffix" class="form-control" />
+                        <span asp-validation-for="Suffix"
+                              class="text-danger"></span>
+                    </div>
+
+                </div>
+
+                <!-- EMAIL -->
+                <div class="register-group">
+                    <label asp-for="Email">Email:</label>
+                    <input asp-for="Email" type="email" class="form-control" />
+                    <span asp-validation-for="Email"
+                          class="text-danger"></span>
+                </div>
+
+                <!-- STUDENT ID -->
+                <div class="register-group">
+                    <label asp-for="StudentId">Student ID:</label>
+                    <input asp-for="StudentId" class="form-control" />
+                    <span asp-validation-for="StudentId"
+                          class="text-danger"></span>
+                </div>
+
+                <!-- PASSWORD -->
+                <div class="register-group">
+                    <label asp-for="Password">Password:</label>
+                    <input asp-for="Password" type="password" class="form-control" />
+                    <span asp-validation-for="Password"
+                          class="text-danger"></span>
+                </div>
+
+                <!-- CONFIRM PASSWORD -->
+                <div class="register-group">
+                    <label asp-for="ConfirmPassword">Confirm Password:</label>
+                    <input asp-for="ConfirmPassword" type="password" class="form-control" />
+                    <span asp-validation-for="ConfirmPassword"
+                          class="text-danger"></span>
+                </div>
+
+                <!-- BUTTON AND LOGIN -->
+                <div class="register-actions">
+                    </br>
+                    <button type="submit" class="create-account-btn">
+                        Create an account
+                    </button>
+
+                    <span>Already have an account?</span>
+
+                    <a asp-controller="Account"
+                       asp-action="Login">
+                        Login
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
     </div>
 
-        <div>
-        <label asp-for="MiddleName">Middle Name:</label>
-        <input asp-for="MiddleName" class="form-control" />
-        <span asp-validation-for="MiddleName" class="text-danger"></span>
-    </div>
+    <div class="bottom-bar"></div>
 
-    <div>
-        <label asp-for="LastName">Last Name:</label>
-        <input asp-for="LastName" class="form-control" />
-        <span asp-validation-for="LastName" class="text-danger"></span>
-    </div>        
-        
-    <div>
-        <label asp-for="Suffix">Suffix:</label>
-        <input asp-for="Suffix" class="form-control" />
-        <span asp-validation-for="Suffix" class="text-danger"></span>
-    </div>
-
-    <div>
-        <label asp-for="Email">Email:</label>
-        <input asp-for="Email" type="Email" class="form-control" />
-        <span asp-validation-for="Email" class="text-danger"></span>
-    </div>
-        
-    <div>
-        <label asp-for="StudentId">Student ID:</label>
-        <input asp-for="StudentId" class="form-control" />
-        <span asp-validation-for="StudentId" class="text-danger"></span>
-    </div>
-
-    <div>
-        <label asp-for="Password">Password:</label>
-        <input asp-for="Password" type="password" class="form-control" />
-        <span asp-validation-for="Password" class="text-danger"></span>
-    </div>
-
-    <div>
-        <label asp-for="ConfirmPassword">Confirm Password:</label>
-        <input asp-for="ConfirmPassword" type="password" class="form-control" />
-        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="IDPicture" class="form-label">Upload ID Picture:</label>
-        <input asp-for="IDPicture" type="file" accept="image/*" class="form-control" />
-        <span asp-validation-for="IDPicture" class="text-danger"></span>
-    </div>
-
-    <br />
-    <button type="submit">Create Account</button>
-
-</form>
-
-<br />
-<p>
-    Already have an account?
-    <a asp-controller="Account" asp-action="Login">Log in</a>
-</p>
+</div>

@@ -1,44 +1,64 @@
 ﻿@model ApplicationDevelopment_HiramSinta.ViewModels.ItemFormViewModel
 
 @{
-    ViewData["Title"] = "Create Item";
+	ViewData["Title"] = "Create Item";
 }
 
-		<h1>NEW ITEM POST</h1>
+<link rel="stylesheet" href="~/css/item-create.css" asp-append-version="true" />
 
-		<form asp-action="Create" asp-controller="Item" method="post" enctype="multipart/form-data">
-			@Html.AntiForgeryToken()
+<div class="hs-page">
+	<div class="hs-bar"></div>
 
-			<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+	<div class="hs-header">
+		<div class="hs-logo">HIRAM SINTA</div>
+	</div>
+
+	<div class="hs-content">
+		<div class="hs-card">
+
+			<h1>NEW ITEM POST</h1>
+
+			<form asp-action="Create" asp-controller="Item" method="post" enctype="multipart/form-data">
+				@Html.AntiForgeryToken()
+
+				<div asp-validation-summary="ModelOnly" class="text-danger"></div>
 			
-			<div>
-				<label asp-for="Title">Item Title</label>
-				<input asp-for="Title" class="form-control"/>
-				<span asp-validation-for="Title" class="text-danger"></span>
-			</div>
+				<div>
+					<label asp-for="Title">Item Title</label>
+					<input asp-for="Title" class="form-control" />
+					<span asp-validation-for="Title" class="text-danger"></span>
+				</div>
 
-			<div>
-				<label asp-for="Quantity">Available Quantity</label>
-				<input asp-for="Quantity" class="form-control"/>
-				<span asp-validation-for="Quantity" class="text-danger" ></span>
-			</div>
+				<div>
+					<label asp-for="Quantity">Available Quantity</label>
+					<input asp-for="Quantity" class="form-control" />
+					<span asp-validation-for="Quantity" class="text-danger"></span>
+				</div>
 
-			<div>
-				<label asp-for="Description">Details</label>
-				<input asp-for="Description" class="form-control"/>
-				<span asp-validation-for="Description" class="text-danger"></span>
-			</div>
+				<div>
+					<label asp-for="Description">Details</label>
+					<input asp-for="Description" class="form-control hs-details" />
+					<span asp-validation-for="Description" class="text-danger"></span>
+				</div>
 
-			<div>
-				<label asp-for="Price"></label>
-				<input asp-for="Price" class="form-control"/>
-				<span asp-validation-for="Price" class="text-danger"></span>
-			</div>
+				<div>
+					<label asp-for="Price"></label>
+					<input asp-for="Price" class="form-control" />
+					<span asp-validation-for="Price" class="text-danger"></span>
+				</div>
 		
-			<div class="mb-3">
-			    <label class="form-label">Item Image</label>
-			    <input type="file" name="imageFile" accept="image/*" class="form-control" />
-		    </div>
-			<button type="submit">Post</button>
-			<a asp-action="Index" asp-controller="Home">Cancel</a>
-		</form>
+				<div class="mb-3">
+					<label class="form-label">Item Image</label>
+					<input type="file" name="imageFile" accept="image/*" class="form-control" />
+				</div>
+				<div class="hs-actions">
+					<button type="submit" class="hs-btn">Post</button>
+					<a asp-action="Index" asp-controller="Home" class="hs-btn">Cancel</a>
+				</div>
+			</form>
+
+		</div>
+	</div>
+
+	<div class="hs-bar"></div>
+</div>
