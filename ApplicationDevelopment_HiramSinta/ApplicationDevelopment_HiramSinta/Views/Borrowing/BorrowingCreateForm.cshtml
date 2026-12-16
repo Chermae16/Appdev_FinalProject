@@ -1,0 +1,72 @@
+﻿@model ApplicationDevelopment_HiramSinta.Models.ViewModels.BorrowCreateViewModel
+
+@{
+    ViewData["Title"] = "Borrow Request";
+}
+
+<h3>[@Model.Type.ToUpper()] </h3>
+<h2>@(Model.Type == "Service" ? Model.Service : Model.Item)</h2>
+
+
+@* Display available stock only when borrowing an Item *@
+@if (Model.Type == "Item" && Model.AvailableQuantity.HasValue)
+{
+    <div class="mb-3">
+        <span>Available Quantity: <strong>@Model.AvailableQuantity</strong></span>
+    </div>
+}
+
+<form asp-action="BorrowingCreateForm" asp-controller="Borrowing" method="post">
+    @Html.AntiForgeryToken()
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    @* Hidden fields to preserve listing context across POST and validation errors *@
+    <input type="hidden" asp-for="ItemId" />
+    <input type="hidden" asp-for="ServiceId" />
+    <input type="hidden" asp-for="Type" />
+    <input type="hidden" asp-for="AvailableQuantity" />
+    <input type="hidden" asp-for="Item" />
+    <input type="hidden" asp-for="Service" />
+
+    @* Quantity input for Items; locked to 1 for Services *@
+    @if (Model.Type == "Item")
+    {
+        <div>
+            <label asp-for="Quantity">Borrow Quantity</label>
+            <input asp-for="Quantity" type="number" min="1" max="@Model.AvailableQuantity" class="form-control" />
+            <span asp-validation-for="Quantity" class="text-danger"></span>
+        </div>
+    }
+    else
+    {
+        <input type="hidden" asp-for="Quantity" value="1" />
+    }
+
+    <div>
+        <label asp-for="NeedBy">Need By</label>
+        <input asp-for="NeedBy" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+        <span asp-validation-for="NeedBy" class="text-danger"></span>
+    </div>
+
+     @if (Model.Type == "Item")
+    {
+        <div>
+            <label asp-for="ReturnBy">Return By</label>
+            <input asp-for="ReturnBy" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+            <span asp-validation-for="ReturnBy" class="text-danger"></span>
+        </div>
+    }
+    <div>
+        <label asp-for="Notes">Notes</label>
+        <input asp-for="Notes" class="form-control" />
+        <span asp-validation-for="Notes" class="text-danger"></span>
+    </div>
+
+    <button type="submit">Submit</button>
+    <a asp-action="Index" asp-controller="Home">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

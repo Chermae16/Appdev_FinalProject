@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
+using System.Security.Claims;
 
 namespace ApplicationDevelopment_HiramSinta.Controllers
 {
@@ -20,7 +21,14 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
             _userManager = userManager;
         }
         public async Task<IActionResult> Index(string filter = "all" , string searchTerm="" , string sortOrder = "newest")
-        { 
+        {
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(currentUserId))
+            {
+                return Challenge();
+            }
+
             var feed = new List<Object>();
             var ItemQuery = _context.Item.Include(i => i.User).AsQueryable();
             var ServiceQuery = _context.Services.Include(s => s.User).AsQueryable();
@@ -82,16 +90,90 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
             var sortedFeed = sortOrder == "oldest"
             ? feed.OrderBy(GetPostDate).ToList() //sort oldest first if sortOrder equals oldest
             : feed.OrderByDescending(GetPostDate).ToList(); //sort newest first otherwise
-            
+
+            ViewBag.Borrows = await _context.Borrows
+                .Where(b => b.UserId == currentUserId)
+                .OrderByDescending(b => b.RequestedAt)
+                .ToListAsync();
+
+            ViewBag.Assists = await _context.Assist
+                .Where(a => a.HelperUserId == currentUserId)
+                .OrderByDescending(a => a.OfferedAt)
+                .ToListAsync();
+
             //default sort newest to oldest by createdAt
-            //If u add more models youll have to make r switch {RequestModel request => request.CreatedAt, OtherModel other => other.CreatedAt, _ => DateTime.MinValue} to sort by createdAt???
+
+            // Collect all post author IDs shown in the feed
+            var userIdsInFeed = new HashSet<string>();
+            foreach (var post in sortedFeed)
+            {
+                if (post is RequestsModel r && !string.IsNullOrEmpty(r.UserId))
+                {
+                    userIdsInFeed.Add(r.UserId);
+                }
+                else if (post is Item i && !string.IsNullOrEmpty(i.UserId))
+                {
+                    userIdsInFeed.Add(i.UserId);
+                }
+                else if (post is Service s && !string.IsNullOrEmpty(s.UserId))
+                {
+                    userIdsInFeed.Add(s.UserId);
+                }
+            }
+
+            // 1 rating per Borrow entry (BorrowId) and 1 rating per Assist entry (AssistId)
+            var borrowEntries = await _context.Borrows
+                .Select(b => new
+                {
+                    b.BorrowId,
+                    BorrowerId = b.UserId,
+                    OwnerId = b.Item != null ? b.Item.UserId : (b.Service != null ? b.Service.UserId : null),
+                    b.OwnerRating,
+                    b.BorrowerRating
+                })
+                .ToListAsync();
+
+            var assistEntries = await _context.Assist
+                .Select(a => new
+                {
+                    a.AssistId,
+                    a.HelperUserId,
+                    RequestorId = a.Request != null ? a.Request.UserId : null,
+                    a.HelperRating,
+                    a.RequestorRating
+                })
+                .ToListAsync();
+
+            var avgRatingsByUser = new Dictionary<string, double?>();
+            foreach (var uid in userIdsInFeed)
+            {
+                var perTransactionScores = new List<int>();
+
+                foreach (var b in borrowEntries.Where(x => x.OwnerId == uid && x.OwnerRating.HasValue))
+                {
+                    perTransactionScores.Add(b.OwnerRating!.Value);
+                }
+                foreach (var b in borrowEntries.Where(x => x.BorrowerId == uid && x.BorrowerRating.HasValue))
+                {
+                    perTransactionScores.Add(b.BorrowerRating!.Value);
+                }
+                foreach (var a in assistEntries.Where(x => x.HelperUserId == uid && x.HelperRating.HasValue))
+                {
+                    perTransactionScores.Add(a.HelperRating!.Value);
+                }
+                foreach (var a in assistEntries.Where(x => x.RequestorId == uid && x.RequestorRating.HasValue))
+                {
+                    perTransactionScores.Add(a.RequestorRating!.Value);
+                }
+
+                avgRatingsByUser[uid] = perTransactionScores.Count > 0
+                    ? Math.Round(perTransactionScores.Average(), 1)
+                    : null;
+            }
+
+            ViewBag.AvgRatingsByUser = avgRatingsByUser;
 
             return View(sortedFeed);
-        }
-
-        public IActionResult Privacy()
-        {
-            return View();
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
