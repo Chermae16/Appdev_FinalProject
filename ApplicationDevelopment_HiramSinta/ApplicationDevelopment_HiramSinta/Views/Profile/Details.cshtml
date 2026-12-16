@@ -1,0 +1,44 @@
+﻿@model ApplicationDevelopment_HiramSinta.Models.ViewModels.ProfileViewModel
+
+<div class="d-flex justify-content-between align-items-center">
+    <h2>@Model.FirstName @Model.MiddleName @Model.LastName @Model.Suffix</h2>
+
+    @if (Model.isUser) 
+    {
+        <div class="d-flex gap-2"> 
+            <a asp-controller="MyPosts" asp-action="Index" class="btn btn-sm border" style="color: Black; border-color: Black;">
+                My Posts
+            </a> 
+            <a asp-controller="Transactions" asp-action="Index" class="btn btn-sm border" style="color: Black; border-color: Black;">
+                Ongoing Transactions
+            </a>
+        </div>
+    } <!-- Don't forget to change paths later -->
+</div>
+
+<hr />
+
+<div>
+    @if (Model.isUser)
+    {
+        <p><strong>Email:</strong> @Model.Email</p>            
+    }
+    <p><strong>Department:</strong> @(Model.Department ?? "")</p>
+    <p><strong>Course, Year & Section:</strong> @(Model.CourseYearSec ?? "")</p>
+    <p><strong>Contact Number:</strong> @(Model.Contact ?? "")</p>
+    <strong>Social Medias:</strong> 
+    <p style="white-space: pre-line;">@(Model.SocialMedia ?? "")</p>
+    <p><strong>Rating:</strong> @((Model.Rating ?? 0.0f).ToString("0.0")) </p>
+    <br />
+</div>
+
+@if (Model.isUser)
+{
+    <a asp-controller="Profile" asp-action="Edit" class="btn btn-sm border" style="color: Black; border-color: Black;">
+        Edit Profile
+    </a>
+
+    <form asp-controller="Account" asp-action="Logout" method="post" style="display: inline;">
+        <button type="submit" class="btn btn-sm border">Logout</button>
+    </form>
+}
