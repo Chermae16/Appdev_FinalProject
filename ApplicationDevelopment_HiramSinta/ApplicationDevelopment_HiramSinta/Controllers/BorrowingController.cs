@@ -124,6 +124,10 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
             _context.Borrows.Add(borrow);
             await _context.SaveChangesAsync();
 
+            TempData["BorrowMessage"] = borrow.Type == "Service"
+            ? "Your service request has been submitted. Waiting for the provider to accept or decline."
+            : "Your borrow request has been submitted. Waiting for the lender to accept or decline.";
+
             return RedirectToAction("Index", "Home");
         }
 

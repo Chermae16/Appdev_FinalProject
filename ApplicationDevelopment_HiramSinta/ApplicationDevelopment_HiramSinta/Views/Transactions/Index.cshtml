@@ -1,0 +1,585 @@
+﻿@model IEnumerable<object>
+@using Microsoft.AspNetCore.Identity
+@using ApplicationDevelopment_HiramSinta.Models
+@inject UserManager<UserModel> _userManager
+
+@{
+    ViewData["Title"] = "My Transactions";
+    string currentUserId = _userManager.GetUserId(User) ?? "";
+    string currentFilter = ViewBag.CurrentFilter as string ?? "all";
+    string currentStatusFilter = ViewBag.CurrentStatusFilter as string ?? "all";
+    string currentSortOrder = Context.Request.Query["sortOrder"].ToString();
+    string currentSearchTerm = Context.Request.Query["searchTerm"].ToString();
+    var avgRatings = ViewBag.AvgRatingsByUser as Dictionary<string, double?> ?? new Dictionary<string, double?>();
+
+    string statusDropdownLabel = currentStatusFilter.ToLower() switch
+    {
+        "pending" => "Status: Pending",
+        "accepted" => "Status: Accepted",
+        "rejected" => "Status: Rejected",
+        "active" => "Status: Ongoing / Borrowed",
+        "done" => "Status: Returned / Completed",
+        "unfinished" => "Status: Not Returned / Incomplete",
+        _ => "All Statuses"
+    };
+
+    string FormatAvgRating(string? userId)
+    {
+        if (!string.IsNullOrEmpty(userId) && avgRatings.TryGetValue(userId, out var avg) && avg.HasValue)
+        {
+            return $"{avg.Value:F1} Rating";
+        }
+        return "Not rated";
+    }
+}
+
+<div class="text-center">
+    <h1 class="display-4">My Transactions</h1>
+</div>
+
+<style>
+    .pic {
+        display: none;
+    }
+
+    input[type="checkbox"]:checked ~ .pic {
+        display: block;
+    }
+</style>
+
+<p>
+    <a asp-action="Index" asp-route-filter="all" asp-route-statusFilter="@currentStatusFilter" asp-route-searchTerm="@currentSearchTerm" asp-route-sortOrder="@currentSortOrder">Browse</a> |
+    <a asp-action="Index" asp-route-filter="items" asp-route-statusFilter="@currentStatusFilter" asp-route-searchTerm="@currentSearchTerm" asp-route-sortOrder="@currentSortOrder">Items</a> |
+    <a asp-action="Index" asp-route-filter="services" asp-route-statusFilter="@currentStatusFilter" asp-route-searchTerm="@currentSearchTerm" asp-route-sortOrder="@currentSortOrder">Services</a> |
+    <a asp-action="Index" asp-route-filter="requests" asp-route-statusFilter="@currentStatusFilter" asp-route-searchTerm="@currentSearchTerm" asp-route-sortOrder="@currentSortOrder">Requests</a> |
+    <a asp-action="Index" asp-route-filter="urgent" asp-route-statusFilter="@currentStatusFilter" asp-route-searchTerm="@currentSearchTerm" asp-route-sortOrder="@currentSortOrder">Urgent Requests</a>
+</p>
+
+<hr />
+
+@if (TempData["AssistMessage"] != null)
+{
+    <div class="alert alert-light border">
+        @TempData["AssistMessage"]
+    </div>
+}
+
+<form asp-controller="Transactions" asp-action="Index" method="get" class="mb-4">
+    <input type="hidden" name="filter" value="@currentFilter" />
+    <input type="hidden" name="statusFilter" value="@currentStatusFilter" />
+    <input type="hidden" name="sortOrder" value="@currentSortOrder" />
+
+    <div class="d-flex align-items-stretch gap-2">
+        <div class="input-group">
+            <input type="text"
+                   name="searchTerm"
+                   value="@currentSearchTerm"
+                   class="form-control"
+                   placeholder="Search items and services..." />
+            <button type="submit" class="btn border">Search</button>
+        </div>
+
+        @* Status Filter Dropdown *@
+        <div class="dropdown">
+            <button class="btn btn-sm border dropdown-toggle h-100 text-nowrap" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                @statusDropdownLabel
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                    <a class="dropdown-item @(currentStatusFilter == "all" ? "active" : "")"
+                       asp-action="Index"
+                       asp-route-filter="@currentFilter"
+                       asp-route-statusFilter="all"
+                       asp-route-searchTerm="@currentSearchTerm"
+                       asp-route-sortOrder="@currentSortOrder">
+                        All Statuses
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item @(currentStatusFilter == "pending" ? "active" : "")"
+                       asp-action="Index"
+                       asp-route-filter="@currentFilter"
+                       asp-route-statusFilter="pending"
+                       asp-route-searchTerm="@currentSearchTerm"
+                       asp-route-sortOrder="@currentSortOrder">
+                        Pending
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item @(currentStatusFilter == "accepted" ? "active" : "")"
+                       asp-action="Index"
+                       asp-route-filter="@currentFilter"
+                       asp-route-statusFilter="accepted"
+                       asp-route-searchTerm="@currentSearchTerm"
+                       asp-route-sortOrder="@currentSortOrder">
+                        Accepted
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item @(currentStatusFilter == "rejected" ? "active" : "")"
+                       asp-action="Index"
+                       asp-route-filter="@currentFilter"
+                       asp-route-statusFilter="rejected"
+                       asp-route-searchTerm="@currentSearchTerm"
+                       asp-route-sortOrder="@currentSortOrder">
+                        Rejected
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider" /></li>
+                <li>
+                    <a class="dropdown-item @(currentStatusFilter == "active" ? "active" : "")"
+                       asp-action="Index"
+                       asp-route-filter="@currentFilter"
+                       asp-route-statusFilter="active"
+                       asp-route-searchTerm="@currentSearchTerm"
+                       asp-route-sortOrder="@currentSortOrder">
+                        Ongoing / Borrowed
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item @(currentStatusFilter == "done" ? "active" : "")"
+                       asp-action="Index"
+                       asp-route-filter="@currentFilter"
+                       asp-route-statusFilter="done"
+                       asp-route-searchTerm="@currentSearchTerm"
+                       asp-route-sortOrder="@currentSortOrder">
+                        Returned / Completed
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item @(currentStatusFilter == "unfinished" ? "active" : "")"
+                       asp-action="Index"
+                       asp-route-filter="@currentFilter"
+                       asp-route-statusFilter="unfinished"
+                       asp-route-searchTerm="@currentSearchTerm"
+                       asp-route-sortOrder="@currentSortOrder">
+                        Not Returned / Incomplete
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        @* Sort Dropdown *@
+        <div class="dropdown">
+            <button class="btn btn-sm border dropdown-toggle h-100 text-nowrap" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                @(currentSortOrder == "oldest" ? "Oldest to Newest" : "Newest to Oldest")
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                    <a class="dropdown-item @(currentSortOrder != "oldest" ? "active" : "")"
+                       asp-action="Index"
+                       asp-route-filter="@currentFilter"
+                       asp-route-statusFilter="@currentStatusFilter"
+                       asp-route-searchTerm="@currentSearchTerm"
+                       asp-route-sortOrder="newest">
+                        Newest to Oldest
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item @(currentSortOrder == "oldest" ? "active" : "")"
+                       asp-action="Index"
+                       asp-route-filter="@currentFilter"
+                       asp-route-statusFilter="@currentStatusFilter"
+                       asp-route-searchTerm="@currentSearchTerm"
+                       asp-route-sortOrder="oldest">
+                        Oldest to Newest
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</form>
+
+@foreach (var post in Model)
+{
+    @* ASSIST MODEL: Request & Urgent Request -> Enabled only once Accepted *@
+    if (post is AssistModel assist && assist.Request != null)
+    {
+        var req = assist.Request;
+        bool canUpdateAssistStatus = assist.Status is "Accepted" or "Borrowed" or "Returned" or "Not returned" or "Ongoing" or "Completed" or "Incomplete";
+        bool canRateAssist = canUpdateAssistStatus;
+        bool currentUserIsHelper = string.Equals(currentUserId, assist.HelperUserId, StringComparison.Ordinal);
+        bool currentUserIsRequestor = !string.IsNullOrEmpty(req.UserId) && string.Equals(currentUserId, req.UserId, StringComparison.Ordinal);
+
+        string targetRoleForAssist = currentUserIsHelper ? "RequestorRating" : "HelperRating";
+        int? existingAssistRating = currentUserIsHelper ? assist.RequestorRating : assist.HelperRating;
+        string targetNameForAssist = currentUserIsHelper
+            ? (req.User?.FirstName ?? "Requestor")
+            : (assist.HelperUser?.FirstName ?? "Helper");
+
+        <div class="card">
+            <div class="d-flex align-items-center gap-1">
+                @if (req.isUrgent)
+                {
+                    <strong style="color: red;">[URGENT REQUEST]</strong>
+                }
+                else
+                {
+                    <strong>[REQUEST]</strong>
+                }
+
+                <strong>[@req.RequestType]</strong>
+            </div>
+
+            <h3>@req.Title</h3>
+
+            @if (!string.IsNullOrEmpty(req.PhotoPath))
+            {
+                <input type="checkbox" id="assist-@assist.AssistId" hidden />
+                <label for="assist-@assist.AssistId">View photo</label>
+
+                <div class="pic">
+                    <img src="@req.PhotoPath" alt="preview" width="200" />
+                </div>
+            }
+
+            <p>@req.Description</p>
+
+            @if (req.RequestType == "Item")
+            {
+                <p><strong>Quantity:</strong> @req.Quantity</p>
+            }
+
+            <p><strong>Needed By:</strong> @req.NeedBy.ToString("MMM dd, yyyy hh:mm tt")</p>
+
+            @if (req.User != null)
+            {
+                <p>
+                    <a asp-controller="Profile" asp-action="Details" asp-route-id="@req.UserId" target="_blank" style="color: gray;">@req.User.FirstName @req.User.LastName</a>
+                    @FormatAvgRating(req.UserId)
+                </p>
+            }
+
+            <div class="d-flex align-items-center justify-content-between gap-2" style="margin-top: 8px;">
+                <div>
+                    @if (canUpdateAssistStatus)
+                    {
+                        <form asp-controller="Transactions" asp-action="UpdateAssistStatus" method="post" class="d-inline-flex align-items-center m-0">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="assistId" value="@assist.AssistId" />
+                            <input type="hidden" name="filter" value="@currentFilter" />
+                            <input type="hidden" name="statusFilter" value="@currentStatusFilter" />
+                            <input type="hidden" name="searchTerm" value="@currentSearchTerm" />
+                            <input type="hidden" name="sortOrder" value="@currentSortOrder" />
+
+                            <select name="status"
+                                    data-prev="@assist.Status"
+                                    class="form-select form-select-sm w-auto"
+                                    style="color: Black; border-color: Black;"
+                                    onchange="if (this.value !== this.dataset.prev) this.form.submit();">
+                                @if (req.RequestType == "Item")
+                                {
+                                    <option value="Accepted" selected="@(assist.Status == "Accepted")">Accepted</option>
+                                    <option value="Borrowed" selected="@(assist.Status == "Borrowed")">Borrowed</option>
+                                    <option value="Returned" selected="@(assist.Status == "Returned")">Returned</option>
+                                    <option value="Not returned" selected="@(assist.Status == "Not returned")">Not returned</option>
+                                }
+                                else
+                                {
+                                    <option value="Accepted" selected="@(assist.Status == "Accepted")">Accepted</option>
+                                    <option value="Ongoing" selected="@(assist.Status == "Ongoing")">Ongoing</option>
+                                    <option value="Completed" selected="@(assist.Status == "Completed")">Completed</option>
+                                    <option value="Incomplete" selected="@(assist.Status == "Incomplete")">Incomplete</option>
+                                }
+                            </select>
+                        </form>
+                    }
+                    else
+                    {
+                        <select class="form-select form-select-sm w-auto" style="color: Black; border-color: Black;" disabled>
+                            <option selected>@(assist.Status ?? "Pending")</option>
+                        </select>
+                    }
+                </div>
+
+                @if (canRateAssist && (currentUserIsHelper || currentUserIsRequestor))
+                {
+                    <button type="button"
+                            class="btn btn-sm border"
+                            data-bs-toggle="modal"
+                            data-bs-target="#rateAssistModal-@assist.AssistId">
+                        @(existingAssistRating.HasValue ? $"Rated {existingAssistRating} ★" : $"Rate {targetNameForAssist}")
+                    </button>
+                }
+            </div>
+        </div>
+    }
+
+    @* BORROW MODEL (ITEM): Normal Text + Grayish Status Highlight *@
+    if (post is BorrowModel borrowItem && borrowItem.Type == "Item" && borrowItem.Item != null)
+    {
+        var i = borrowItem.Item;
+        bool canRateItem = borrowItem.Status is "Accepted" or "Borrowed" or "Returned" or "Not returned" or "Ongoing" or "Completed" or "Incomplete";
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between;">
+                <strong>[ITEM]</strong>
+                <span>@borrowItem.Quantity <label>Requested</label></span>
+            </div>
+
+            <h3>@i.Title</h3>
+
+            @if (!string.IsNullOrEmpty(i.ImageUrl))
+            {
+                <input type="checkbox" id="borrow-item-@borrowItem.BorrowId" hidden />
+                <label for="borrow-item-@borrowItem.BorrowId">View photo</label>
+
+                <div class="pic">
+                    <img src="@i.ImageUrl" alt="preview" width="200" />
+                </div>
+            }
+
+            <p>@i.Description</p>
+
+            <p><strong>Quantity:</strong> @borrowItem.Quantity</p>
+            <p><strong>Price:</strong> @i.Price / day</p>
+
+            <p><strong>Need By:</strong> @borrowItem.NeedBy.ToString("MMM dd, yyyy hh:mm tt")</p>
+            <p><strong>Return By:</strong> @(borrowItem.ReturnBy?.ToString("MMM dd, yyyy hh:mm tt") ?? "N/A")</p>
+
+            @if (i.User != null)
+            {
+                <p>
+                    <a asp-controller="Profile" asp-action="Details" asp-route-id="@i.UserId" target="_blank" style="color: gray;">@i.User.FirstName @i.User.LastName</a>
+                    @FormatAvgRating(i.UserId)
+                </p>
+            }
+
+            <div class="d-flex align-items-center justify-content-between gap-2" style="margin-top: 8px;">
+                <div class="d-flex align-items-center gap-2">
+                    <span>Status:</span>
+                    <span class="px-2 py-1 rounded" style="background-color: #e9ecef; color: #212529;">
+                        @(borrowItem.Status ?? "Pending")
+                    </span>
+                </div>
+
+                @if (canRateItem && !string.IsNullOrEmpty(i.UserId))
+                {
+                    <button type="button"
+                            class="btn btn-sm border"
+                            data-bs-toggle="modal"
+                            data-bs-target="#rateBorrowModal-@borrowItem.BorrowId">
+                        @(borrowItem.OwnerRating.HasValue ? $"Rated {borrowItem.OwnerRating} ★" : $"Rate {i.User?.FirstName}")
+                    </button>
+                }
+            </div>
+        </div>
+    }
+
+    @* BORROW MODEL (SERVICE): Normal Text + Grayish Status Highlight *@
+    if (post is BorrowModel borrowService && borrowService.Type == "Service" && borrowService.Service != null)
+    {
+        var s = borrowService.Service;
+        bool canRateService = borrowService.Status is "Accepted" or "Borrowed" or "Returned" or "Not returned" or "Ongoing" or "Completed" or "Incomplete";
+
+        <div class="card">
+            <strong>[SERVICE]</strong>
+            <h3>@s.Title</h3>
+
+            @if (!string.IsNullOrEmpty(s.ImageUrl))
+            {
+                <input type="checkbox" id="borrow-srv-@borrowService.BorrowId" hidden />
+                <label for="borrow-srv-@borrowService.BorrowId">View photo</label>
+
+                <div class="pic">
+                    <img src="@s.ImageUrl" alt="preview" width="200" />
+                </div>
+            }
+
+            <p>@s.Description</p>
+
+            <p><strong>Price:</strong> @s.Price</p>
+
+            <p><strong>Need By:</strong> @borrowService.NeedBy.ToString("MMM dd, yyyy hh:mm tt")</p>
+            <p><strong>Return By:</strong> @(borrowService.ReturnBy?.ToString("MMM dd, yyyy hh:mm tt") ?? "N/A")</p>
+
+            @if (s.User != null)
+            {
+                <p>
+                    <a asp-controller="Profile" asp-action="Details" asp-route-id="@s.UserId" target="_blank" style="color: gray;">@s.User.FirstName @s.User.LastName</a>
+                    @FormatAvgRating(s.UserId)
+                </p>
+            }
+
+            <div class="d-flex align-items-center justify-content-between gap-2" style="margin-top: 8px;">
+                <div class="d-flex align-items-center gap-2">
+                    <span>Status:</span>
+                    <span class="px-2 py-1 rounded" style="background-color: #e9ecef; color: #212529;">
+                        @(borrowService.Status ?? "Pending")
+                    </span>
+                </div>
+
+                @if (canRateService && !string.IsNullOrEmpty(s.UserId))
+                {
+                    <button type="button"
+                            class="btn btn-sm border"
+                            data-bs-toggle="modal"
+                            data-bs-target="#rateBorrowModal-@borrowService.BorrowId">
+                        @(borrowService.OwnerRating.HasValue ? $"Rated {borrowService.OwnerRating} ★" : $"Rate {s.User?.FirstName}")
+                    </button>
+                }
+            </div>
+        </div>
+    }
+}
+
+@* BOOTSTRAP MODALS FOR BORROW & ASSIST RATINGS *@
+@foreach (var post in Model)
+{
+    if (post is AssistModel assistModal && assistModal.Request != null)
+    {
+        bool canRateAssist = assistModal.Status is "Accepted" or "Borrowed" or "Returned" or "Not returned" or "Ongoing" or "Completed" or "Incomplete";
+        bool currentUserIsHelper = string.Equals(currentUserId, assistModal.HelperUserId, StringComparison.Ordinal);
+        bool currentUserIsRequestor = !string.IsNullOrEmpty(assistModal.Request.UserId) && string.Equals(currentUserId, assistModal.Request.UserId, StringComparison.Ordinal);
+
+        string targetRoleForAssist = currentUserIsHelper ? "RequestorRating" : "HelperRating";
+        int? existingAssistRating = currentUserIsHelper ? assistModal.RequestorRating : assistModal.HelperRating;
+        string targetNameForAssist = currentUserIsHelper
+            ? (assistModal.Request.User?.FirstName ?? "Requestor")
+            : (assistModal.HelperUser?.FirstName ?? "Helper");
+
+        if (canRateAssist && (currentUserIsHelper || currentUserIsRequestor))
+        {
+            <div class="modal fade" id="rateAssistModal-@assistModal.AssistId" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h6 class="modal-title m-0">Rate @targetNameForAssist</h6>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <form asp-controller="Transactions" asp-action="RateAssist" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="modal-body text-center">
+                                <input type="hidden" name="assistId" value="@assistModal.AssistId" />
+                                <input type="hidden" name="role" value="@targetRoleForAssist" />
+                                <input type="hidden" name="filter" value="@currentFilter" />
+                                <input type="hidden" name="statusFilter" value="@currentStatusFilter" />
+                                <input type="hidden" name="searchTerm" value="@currentSearchTerm" />
+                                <input type="hidden" name="sortOrder" value="@currentSortOrder" />
+
+                                <div class="d-flex justify-content-center gap-2">
+                                    @for (int st = 1; st <= 5; st++)
+                                    {
+                                        var starId = $"assist-star-{assistModal.AssistId}-{st}";
+                                        <label for="@starId" class="m-0" style="cursor: pointer; font-size: 1.5rem;">
+                                            <input type="radio"
+                                                   id="@starId"
+                                                   name="score"
+                                                   value="@st"
+                                                   checked="@(existingAssistRating == st)" />
+                                            <span>&#9733;</span>
+                                        </label>
+                                    }
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-sm border" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-sm border">Save</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+
+    if (post is BorrowModel borrowItem && borrowItem.Type == "Item" && borrowItem.Item != null)
+    {
+        var i = borrowItem.Item;
+        bool canRateItem = borrowItem.Status is "Accepted" or "Borrowed" or "Returned" or "Not returned" or "Ongoing" or "Completed" or "Incomplete";
+
+        if (canRateItem && !string.IsNullOrEmpty(i.UserId))
+        {
+            <div class="modal fade" id="rateBorrowModal-@borrowItem.BorrowId" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h6 class="modal-title m-0">Rate @i.User?.FirstName</h6>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <form asp-controller="Transactions" asp-action="RateBorrow" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="modal-body text-center">
+                                <input type="hidden" name="borrowId" value="@borrowItem.BorrowId" />
+                                <input type="hidden" name="role" value="OwnerRating" />
+                                <input type="hidden" name="filter" value="@currentFilter" />
+                                <input type="hidden" name="statusFilter" value="@currentStatusFilter" />
+                                <input type="hidden" name="searchTerm" value="@currentSearchTerm" />
+                                <input type="hidden" name="sortOrder" value="@currentSortOrder" />
+
+                                <div class="d-flex justify-content-center gap-2">
+                                    @for (int s = 1; s <= 5; s++)
+                                    {
+                                        var starId = $"borrow-item-star-{borrowItem.BorrowId}-{s}";
+                                        <label for="@starId" class="m-0" style="cursor: pointer; font-size: 1.5rem;">
+                                            <input type="radio"
+                                                   id="@starId"
+                                                   name="score"
+                                                   value="@s"
+                                                   checked="@(borrowItem.OwnerRating == s)" />
+                                            <span>&#9733;</span>
+                                        </label>
+                                    }
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-sm border" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-sm border">Save</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+
+    if (post is BorrowModel borrowService && borrowService.Type == "Service" && borrowService.Service != null)
+    {
+        var s = borrowService.Service;
+        bool canRateService = borrowService.Status is "Accepted" or "Borrowed" or "Returned" or "Not returned" or "Ongoing" or "Completed" or "Incomplete";
+
+        if (canRateService && !string.IsNullOrEmpty(s.UserId))
+        {
+            <div class="modal fade" id="rateBorrowModal-@borrowService.BorrowId" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h6 class="modal-title m-0">Rate @s.User?.FirstName</h6>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <form asp-controller="Transactions" asp-action="RateBorrow" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="modal-body text-center">
+                                <input type="hidden" name="borrowId" value="@borrowService.BorrowId" />
+                                <input type="hidden" name="role" value="OwnerRating" />
+                                <input type="hidden" name="filter" value="@currentFilter" />
+                                <input type="hidden" name="statusFilter" value="@currentStatusFilter" />
+                                <input type="hidden" name="searchTerm" value="@currentSearchTerm" />
+                                <input type="hidden" name="sortOrder" value="@currentSortOrder" />
+
+                                <div class="d-flex justify-content-center gap-2">
+                                    @for (int st = 1; st <= 5; st++)
+                                    {
+                                        var starId = $"borrow-srv-star-{borrowService.BorrowId}-{st}";
+                                        <label for="@starId" class="m-0" style="cursor: pointer; font-size: 1.5rem;">
+                                            <input type="radio"
+                                                   id="@starId"
+                                                   name="score"
+                                                   value="@st"
+                                                   checked="@(borrowService.OwnerRating == st)" />
+                                            <span>&#9733;</span>
+                                        </label>
+                                    }
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-sm border" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-sm border">Save</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+}
