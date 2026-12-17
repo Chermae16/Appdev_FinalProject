@@ -84,13 +84,3 @@
 
     <div class="hs-bar"></div>
 </div>
-
-<script>
-    // Shows only the cards that contain the typed text
-    document.getElementById('hsSearch').addEventListener('input', function () {
-        var term = this.value.trim().toLowerCase();
-        document.querySelectorAll('.hs-applicant').forEach(function (card) {
-            card.style.display = card.textContent.toLowerCase().includes(term) ? '' : 'none';
-        });
-    });
-</script>

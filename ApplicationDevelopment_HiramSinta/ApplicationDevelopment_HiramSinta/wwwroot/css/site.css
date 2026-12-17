@@ -38,7 +38,7 @@ body {
 }
 
 
-/* REGISTER PAGE */
+/* ===== REGISTER PAGE ===== */
 
 :root {
     --primary-maroon: #650000;
@@ -226,7 +226,7 @@ body:has(.register-page) {
 }
 
 
-/* LOGIN PAGE */
+/* ==== LOGIN PAGE ==== */
 
 html:has(.login-page),
 body:has(.login-page) {
@@ -352,7 +352,7 @@ main.pb-3 {
     background: #540003;
 }
 
-/* Header */
+/* ==== Header ==== */
 .hs-header {
     display: flex;
     flex-wrap: wrap;
@@ -628,7 +628,7 @@ main.pb-3 {
     color: #666;
 }
 
-/* Logout */
+/* ==== Logout ==== */
 .hs-content > form[method="post"] button {
     margin-top: 24px;
     padding: 4px 16px;
@@ -780,7 +780,6 @@ main.pb-3 {
 /* ================= ADMIN ================= */
 /* ADMIN DASHBOARD */
 /* Admin dashboard only. Load after item-create.css (bars, header, page, Browse/Profile buttons). */
-/* ADMIN THINGY? */
 .hs-page .hs-content.hs-admin {
     padding: 14px 24px 24px;
 }
@@ -908,71 +907,71 @@ main.pb-3 {
     }
 }
 
-/* ================= PROFILE ================= */
+/* ================= PROFILE  ================= */
 .hs-profile-id {
     display: flex;
     align-items: center;
     gap: 20px;
 }
 
-.hs-avatar {
-    width: 74px;
-    height: 74px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background: #d9d9d9;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-    .hs-avatar svg {
-        width: 46px;
-        height: 46px;
-        fill: #fff;
-    }
-
 .hs-name {
-    font-size: 0.9rem;
+    font-size: 2.00rem;
+    font-weight: 400;
     color: #1c1c1c;
 }
 
 .hs-email {
-    font-size: 0.6rem;
-    color: #777;
+    margin-top: 0.5px;
+    font-size: 0.80rem;
+    color: #aaa;
 }
 
+/* Wide, centered column like the mockup (about 83% of the page) */
 .hs-profile-body {
-    max-width: 650px;
+    width: 100%;
+    max-width: 850px;
     margin: 0 auto;
 }
 
-    /* Reuses .hs-tabs; only the spacing is adjusted here */
-    .hs-profile-body .hs-tabs {
-        gap: 20px;
-        margin-bottom: 8px;
+/* Profile page only: body fills the page so Log out sits at the bottom */
+.hs-profile .hs-content {
+    display: flex;
+    flex-direction: column;
+    padding: 14px 28px 24px;
+}
+
+.hs-profile .hs-profile-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Reuses .hs-tabs; only the spacing is adjusted here */
+.hs-profile-body .hs-tabs {
+    gap: 24px;
+    margin-bottom: 8px;
+}
+
+    .hs-profile-body .hs-tabs a {
+        flex: 1 1 0;
+        padding: 5px 8px;
+        font-size: 0.8rem;
+        text-transform: none;
     }
 
-        .hs-profile-body .hs-tabs a {
-            flex: 1 1 0;
-            padding: 5px 8px;
-            font-size: 0.8rem;
-            text-transform: none;
-        }
-
 .hs-field {
-    margin-bottom: 6px;
+    margin-bottom: 8px;
 }
 
     .hs-field label {
         display: block;
         margin: 0 0 2px 3px;
-        font-size: 0.65rem;
+        font-size: 0.7rem;
     }
 
 .hs-value {
-    min-height: 27px;
-    padding: 4px 12px;
+    min-height: 31px;
+    padding: 5px 12px;
     border: 1px solid #555;
     border-radius: 8px;
     background: #fff;
@@ -981,17 +980,19 @@ main.pb-3 {
 }
 
 .hs-value-tall {
-    min-height: 40px;
+    min-height: 44px;
 }
 
+/* Pushed to the bottom of the page, like the mockup */
 .hs-logout {
-    margin-top: 60px;
+    margin-top: auto;
+    padding-top: 40px;
 }
 
     .hs-logout button {
         display: block;
         width: 100%;
-        height: 27px;
+        height: 29px;
         border: 0;
         border-radius: 6px;
         background: #540003;
@@ -1003,21 +1004,21 @@ main.pb-3 {
             filter: brightness(1.35);
         }
 
-    /* Edit page buttons */
-    .hs-form-actions {
-        display: flex;
-        gap: 10px;
-        margin-top: 12px;
+/* Edit page buttons */
+.hs-form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+    .hs-form-actions .hs-btn {
+        border: 0;
+        cursor: pointer;
     }
 
-        .hs-form-actions .hs-btn {
-            border: 0;
-            cursor: pointer;
-        }
-
-    .hs-btn-secondary {
-        background: #898989;
-    }
+.hs-btn-secondary {
+    background: #898989;
+}
 
 /* ================= TRANSACTIONS ================= */
 .hs-page .post-grid {

@@ -14,7 +14,7 @@
     <div class="hs-content">
         <div class="hs-card @(Model.isUrgent ? "hs-urgent" : "")">
 
-            <h2>@(Model.isUrgent ? "Create New Urgent Request" : "Create New Request")</h2>
+            <h2>@(Model.isUrgent ? "New Urgent Request" : "New Request")</h2>
             <form asp-controller="Requests" asp-action="Create" method="post" enctype="multipart/form-data">
                 <input type="hidden" asp-for="isUrgent" />
 
@@ -59,7 +59,7 @@
 
                 <br />
                 <div class="hs-actions">
-                    <button type="submit" class="hs-btn">Post Request</button>
+                    <button type="submit" class="hs-btn">Post</button>
                     <a asp-action="Index" asp-controller="Home" class="hs-btn">Cancel</a>
                 </div>
 
