@@ -1,10 +1,12 @@
 ﻿@model IEnumerable<object>
 @using Microsoft.AspNetCore.Identity
 @using ApplicationDevelopment_HiramSinta.Models
-@inject UserManager<UserModel> _userManager //honestly idk how this works-
+@inject UserManager<UserModel> _userManager
 
 @{
     ViewData["Title"] = "My Posts";
+    var currentUser = await _userManager.GetUserAsync(User);
+    string currentUserId = currentUser?.Id ?? "";
     string currentFilter = Context.Request.Query["filter"].ToString();
     string currentSortOrder = Context.Request.Query["sortOrder"].ToString();
     string currentSearchTerm = Context.Request.Query["searchTerm"].ToString();
@@ -27,432 +29,463 @@
 }
 
 <style>
-    .pic { display: none; }
-    input[type="checkbox"]:checked ~ .pic { display: block; }
+    .pic {
+        display: none;
+    }
+
+    input[type="checkbox"]:checked ~ .pic {
+        display: block;
+    }
 </style>
 
-<p>
-    <a asp-action="Index" asp-route-filter="all" asp-route-searchTerm="@Context.Request.Query["searchTerm"]" asp-route-sortOrder="@Context.Request.Query["sortOrder"]">Browse</a> | 
-    <a asp-action="Index" asp-route-filter="items" asp-route-searchTerm="@Context.Request.Query["searchTerm"]" asp-route-sortOrder="@Context.Request.Query["sortOrder"]">Items</a> | 
-    <a asp-action="Index" asp-route-filter="services" asp-route-searchTerm="@Context.Request.Query["searchTerm"]" asp-route-sortOrder="@Context.Request.Query["sortOrder"]">Services</a> | 
-    <a asp-action="Index" asp-route-filter="requests" asp-route-searchTerm="@Context.Request.Query["searchTerm"]" asp-route-sortOrder="@Context.Request.Query["sortOrder"]">Requests</a> | 
-    <a asp-action="Index" asp-route-filter="urgent" asp-route-searchTerm="@Context.Request.Query["searchTerm"]" asp-route-sortOrder="@Context.Request.Query["sortOrder"]">Urgent Requests</a>
-</p>
+<div class="hs-page">
+    <div class="hs-bar"></div>
 
-<hr />
-
-<form asp-controller="MyPosts" asp-action="Index" method="get" class="mb-4">
-    @* Hidden inputs preserve the active tab and sort direction when submitting a search keyword *@
-    <input type="hidden" name="filter" value="@Context.Request.Query["filter"]" />
-    <input type="hidden" name="sortOrder" value="@Context.Request.Query["sortOrder"]" />
-    <div class="d-flex align-items-stretch gap-2">
-        <div class="input-group">
-            <input type="text"
-                   name="searchTerm"
-                   value="@Context.Request.Query["searchTerm"]"
-                   class="form-control"
-                   placeholder="Search items and services..." />
-            <button type="submit" class="btn border">Search</button>
+    <div class="hs-header">
+        <div class="hs-profile-id">
+            <div class="hs-avatar">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z" />
+                </svg>
+            </div>
+            <div>
+                <div class="hs-name">@currentUser?.FirstName @currentUser?.MiddleName @currentUser?.LastName @currentUser?.Suffix</div>
+                <div class="hs-email">@currentUser?.Email</div>
+            </div>
         </div>
 
-        <div class="dropdown">
-            <button class="btn btn-sm border dropdown-toggle h-100 text-nowrap" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                @(Context.Request.Query["sortOrder"] == "oldest" ? "Oldest to Newest" : "Newest to Oldest")
-            </button>
-            <ul class="dropdown-menu dropdown-menu-end">
-                <li>
-                    @* Keeps current filter and searchTerm while switching sortOrder to "oldest" *@
-                    <a class="dropdown-item @(Context.Request.Query["sortOrder"] != "oldest" ? "active" : "")" 
-                       asp-action="Index"
-                       asp-route-filter="@Context.Request.Query["filter"]"
-                       asp-route-searchTerm="@Context.Request.Query["searchTerm"]"
-                       asp-route-sortOrder="newest">
-                        Newest to Oldest
-                    </a>
-                </li>
-
-                <li>
-                    @* Keeps current filter and searchTerm while switching sortOrder to "oldest" *@
-                    <a class="dropdown-item @(Context.Request.Query["sortOrder"] == "oldest" ? "active" : "")"
-                       asp-action="Index"
-                       asp-route-filter="@Context.Request.Query["filter"]"
-                       asp-route-searchTerm="@Context.Request.Query["searchTerm"]"
-                       asp-route-sortOrder="oldest">
-                        Oldest to Newest
-                    </a>
-                </li>
-            </ul>
+        <div class="hs-actions">
+            <a asp-controller="Profile" asp-action="Details" asp-route-id="@currentUserId" class="hs-btn">Back to Profile</a>
+            <a asp-controller="Home" asp-action="Index" class="hs-btn">Back to Home</a>
         </div>
     </div>
-</form>
 
-@foreach (var post in Model)
-{
-    if (post is RequestsModel req)
-    {
-        <div class="card">
-            <div class="d-flex align-items-center gap-1">
-                @if (req.isUrgent)
+    <div class="hs-content">
+
+        <div class="hs-profile-body hs-wide">
+            <div class="hs-tabs">
+                <a asp-controller="MyPosts" asp-action="Index" class="active">My Post</a>
+                <a asp-controller="Transactions" asp-action="Index">Ongoing Transaction</a>
+            </div> <!-- Don't forget to change paths later -->
+        </div>
+
+        @* Type filter (kept from your original links) *@
+        <div class="hs-tabs hs-subtabs">
+            <a class="@(currentFilter is "" or "all" ? "active" : "")" asp-action="Index" asp-route-filter="all" asp-route-searchTerm="@currentSearchTerm" asp-route-sortOrder="@currentSortOrder">Browse</a>
+            <a class="@(currentFilter == "items" ? "active" : "")" asp-action="Index" asp-route-filter="items" asp-route-searchTerm="@currentSearchTerm" asp-route-sortOrder="@currentSortOrder">Items</a>
+            <a class="@(currentFilter == "services" ? "active" : "")" asp-action="Index" asp-route-filter="services" asp-route-searchTerm="@currentSearchTerm" asp-route-sortOrder="@currentSortOrder">Services</a>
+            <a class="@(currentFilter == "requests" ? "active" : "")" asp-action="Index" asp-route-filter="requests" asp-route-searchTerm="@currentSearchTerm" asp-route-sortOrder="@currentSortOrder">Requests</a>
+            <a class="@(currentFilter == "urgent" ? "active" : "")" asp-action="Index" asp-route-filter="urgent" asp-route-searchTerm="@currentSearchTerm" asp-route-sortOrder="@currentSortOrder">Urgent Requests</a>
+        </div>
+
+        <form asp-controller="MyPosts" asp-action="Index" method="get" class="hs-search mb-4">
+            @* Hidden inputs preserve the active tab and sort direction when submitting a search keyword *@
+            <input type="hidden" name="filter" value="@currentFilter" />
+            <input type="hidden" name="sortOrder" value="@currentSortOrder" />
+
+            <div class="hs-toolbar">
+                <div class="input-group">
+                    <input type="text"
+                           name="searchTerm"
+                           value="@currentSearchTerm"
+                           class="hs-search-input"
+                           placeholder="Search items and services..." />
+                    <button type="submit" class="btn border">Search</button>
+                </div>
+
+                <div class="dropdown hs-filter">
+                    <button class="hs-filter-button" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="hs-filter-label">@(currentSortOrder == "oldest" ? "Oldest to Newest" : "Newest to Oldest")</span>
+                        <span class="hs-filter-arrow"><span class="hs-chevron"></span></span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a class="dropdown-item @(currentSortOrder != "oldest" ? "active" : "")"
+                               asp-action="Index"
+                               asp-route-filter="@currentFilter"
+                               asp-route-searchTerm="@currentSearchTerm"
+                               asp-route-sortOrder="newest">Newest to Oldest</a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item @(currentSortOrder == "oldest" ? "active" : "")"
+                               asp-action="Index"
+                               asp-route-filter="@currentFilter"
+                               asp-route-searchTerm="@currentSearchTerm"
+                               asp-route-sortOrder="oldest">Oldest to Newest</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </form>
+
+        @if (!Model.Any())
+        {
+            <div class="hs-empty">No posts found.</div>
+        }
+
+        <div class="post-grid">
+            @foreach (var post in Model)
+            {
+                if (post is RequestsModel req)
                 {
-                    <strong style="color: red;">[URGENT REQUEST]</strong>
-                
-                } else
-                {
-                    <strong>[REQUEST]</strong>
+                    <div class="card @(req.isUrgent ? "hs-urgent" : "")">
+                        <div class="d-flex align-items-center gap-1">
+                            <span class="hs-tag">@(req.isUrgent ? "Urgent Request" : "Request")</span>
+                            <span class="hs-tag">@req.RequestType</span>
+                        </div>
+
+                        <h3>@req.Title</h3>
+
+                        @if (!string.IsNullOrEmpty(req.PhotoPath))
+                        {
+                            <input type="checkbox" id="@req.RequestID" hidden />
+                            <label for="@req.RequestID">View photo</label>
+
+                            <div class="pic">
+                                <img src="@req.PhotoPath" alt="preview" width="200" />
+                            </div>
+                        }
+
+                        <p>@req.Description</p>
+
+                        @if (req.RequestType == "Item")
+                        {
+                            <p><strong>Quantity:</strong> @req.Quantity</p>
+                        }
+
+                        <p><strong>Needed By:</strong> @req.NeedBy.ToString("MMM dd, yyyy hh:mm tt")</p>
+
+                        <div class="hs-foot">
+                            <p class="hs-user">
+                                <a asp-controller="Profile" asp-action="Details" asp-route-id="@req.UserId" target="_blank" style="color: gray;">@req.User.FirstName @req.User.LastName</a>
+                                @FormatRating(req.UserId, req.User.Rating) Rating
+                            </p> <!--target="blank" lets u view in a new tab-->
+
+                            <div class="d-flex align-items-center gap-2">
+                                @if (req.UserId == currentUserId) @* Hides the buttons if you're not the user who posted *@
+                                {
+                                    <a asp-controller="Requests" asp-action="Edit" asp-route-id="@req.RequestID" class="btn btn-sm">Edit</a>
+
+                                    <form asp-controller="Requests" asp-action="Delete" asp-route-id="@req.RequestID" method="post" class="m-0">
+                                        <button type="submit" class="btn btn-sm" onclick="return confirm('Are you sure you want to delete this request?');">Delete</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <a asp-controller="Borrowing" asp-action="AssistCreateForm" asp-route-requestId="@req.RequestID" class="btn btn-sm">Assist Request</a>
+                                }
+                            </div>
+                        </div>
+
+                        @{
+                            var reqAssists = allAssists.Where(a => a.RequestId == req.RequestID).ToList();
+                        }
+
+                        @if (reqAssists.Any())
+                        {
+                            <div class="hs-offers">
+                                <small>Assist Offers (@reqAssists.Count)</small>
+
+                                @foreach (var assist in reqAssists)
+                                {
+                                    bool canRateHelper = IsRateableStatus(assist.Status) && !string.IsNullOrEmpty(assist.HelperUserId);
+
+                                    <div class="card">
+                                        <div class="d-flex justify-content-between align-items-start gap-2">
+                                            <div>
+                                                <p>
+                                                    <a asp-controller="Profile" asp-action="Details" asp-route-id="@assist.HelperUserId" target="_blank" style="color: black;">@assist.HelperUser.FirstName @assist.HelperUser.LastName</a>
+                                                    @FormatRating(assist.HelperUserId, assist.HelperUser.Rating) Rating
+                                                </p>
+
+                                                @if (!string.IsNullOrEmpty(assist.Notes))
+                                                {
+                                                    <p>@assist.Notes</p>
+                                                }
+                                            </div>
+
+                                            @if (canRateHelper)
+                                            {
+                                                <button type="button"
+                                                        class="btn btn-sm hs-mini flex-shrink-0"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#rateAssistModal-@assist.AssistId">
+                                                    @(assist.HelperRating.HasValue ? $"Rated {assist.HelperRating} ★" : $"Rate {assist.HelperUser?.FirstName ?? "Helper"}")
+                                                </button>
+                                            }
+                                        </div>
+
+                                        @if (assist.Status == "Pending")
+                                        {
+                                            <div class="d-flex gap-2 flex-shrink-0">
+                                                <form asp-controller="MyPosts" asp-action="Accept" method="post" onsubmit="return confirm('Accept this assist request?');">
+                                                    <input type="hidden" name="id" value="@assist.AssistId" />
+                                                    <input type="hidden" name="type" value="Assist" />
+                                                    <button type="submit" class="btn btn-sm btn-success">Accept</button>
+                                                </form>
+                                                <form asp-controller="MyPosts" asp-action="Reject" method="post" onsubmit="return confirm('Reject this assist request?');">
+                                                    <input type="hidden" name="id" value="@assist.AssistId" />
+                                                    <input type="hidden" name="type" value="Assist" />
+                                                    <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                                                </form>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div>
+                                                <p>Status: <span class="hs-status @(assist.Status == "Rejected" ? "hs-status-bad" : "hs-status-ok")">@assist.Status</span></p>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
                 }
- 
-                <strong>[@req.RequestType]</strong>
-            </div>
 
-            <h3>@req.Title</h3>
+                if (post is Item i)
+                {
+                    <div class="card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="hs-tag">Item</span>
+                            <span>@i.Quantity <label>Available</label></span>
+                        </div>
 
-            @if (!string.IsNullOrEmpty(req.PhotoPath))
-            {
-                <input type="checkbox" id="@req.RequestID" hidden />
-                <label for="@req.RequestID">View photo</label>
+                        <h3>@i.Title</h3>
 
-                <div class="pic">
-                    <img src="@req.PhotoPath" alt="preview" width="200" />
-                </div>
-            }
+                        @if (!string.IsNullOrEmpty(i.ImageUrl))
+                        {
+                            <input type="checkbox" id="@i.Id" hidden />
+                            <label for="@i.Id">View photo</label>
 
-            <p>@req.Description</p>
+                            <div class="pic">
+                                <img src="@i.ImageUrl" alt="preview" width="200" />
+                            </div>
+                        }
 
-            @if (req.RequestType == "Item")
-            {
-                <p><strong>Quantity:</strong> @req.Quantity</p>
-            }
+                        <p>@i.Description</p>
 
-            <p><strong>Needed By:</strong> @req.NeedBy.ToString("MMM dd, yyyy hh:mm tt")</p>
-            
-            <p> <a asp-controller="Profile" asp-action="Details" asp-route-id="@req.UserId" target="_blank" style="color: gray; ">@req.User.FirstName @req.User.LastName</a> 
-                @FormatRating(req.UserId, req.User.Rating) Rating </p> <!--target="blank" lets u view in a new tab-->
+                        <p class="hs-price"><span class="hs-amount">@i.Price</span> / day</p>
 
-            @if (req.UserId == _userManager.GetUserId(User)){ //Hides the buttons if you're not the user who posted; requires the inject thing?
-            <div style="margin-top: 8px;">
-                <a asp-controller="Requests" asp-action="Edit" asp-route-id="@req.RequestID" class="btn btn-sm border" style="color: Black; border-color: Black;">
-                    Edit
-                </a>
-            
-                <form asp-controller="Requests" asp-action="Delete" asp-route-id="@req.RequestID" method="post" style="display: inline;">
-                    <button type="submit" class="btn btn-sm border" onclick="return confirm('Are you sure you want to delete this request?');">Delete</button>
-                </form>
-            </div>
-            }
-            else
-            {
-            <div style="margin-top: 8px;">
-                <a asp-controller="Borrowing" asp-action="AssistCreateForm" asp-route-requestId="@req.RequestID" class="btn btn-sm border" style="color: Black; border-color: Black;">
-                    Assist Request
-                </a>
-            </div>
-            }
+                        <div class="hs-foot">
+                            <p class="hs-user">
+                                <a asp-controller="Profile" asp-action="Details" asp-route-id="@i.UserId" target="_blank" style="color: gray;">@i.User.FirstName @i.User.LastName</a>
+                                @FormatRating(i.UserId, i.User.Rating) Rating
+                            </p>
 
-            @{
-                var reqAssists = allAssists.Where(a => a.RequestId == req.RequestID).ToList();
-             }
-
-            @if (reqAssists.Any())
-            {
-                <div class="mt-3 ms-4 ps-3 border-start border-2">
-                    <small> Assist Offers (@reqAssists.Count)</small>
-
-                    @foreach (var assist in reqAssists)
-                    {
-                        bool canRateHelper = IsRateableStatus(assist.Status) && !string.IsNullOrEmpty(assist.HelperUserId);
-
-                        <div class="card">
-                            <div class="d-flex justify-content-between align-items-start gap-2">
-                                <div>
-                                    <p><a asp-controller="Profile" asp-action="Details" asp-route-id="@assist.HelperUserId" target="_blank" style="color:black";>@assist.HelperUser.FirstName @assist.HelperUser.LastName</a>
-                                    @FormatRating(assist.HelperUserId, assist.HelperUser.Rating) Rating </p>
-
-                                    @if (!string.IsNullOrEmpty(assist.Notes))
-                                    {
-                                        <p>@assist.Notes</p>
-                                    }
-                                </div>
-
-                                @if (canRateHelper)
+                            <div class="d-flex align-items-center gap-2">
+                                @if (i.UserId == currentUserId) @* Hides the buttons if you're not the user who posted *@
                                 {
-                                    <button type="button"
-                                            class="btn btn-sm border flex-shrink-0"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#rateAssistModal-@assist.AssistId">
-                                        @(assist.HelperRating.HasValue ? $"Rated {assist.HelperRating} ★" : $"Rate {assist.HelperUser?.FirstName ?? "Helper"}")
-                                    </button>
+                                    <a asp-controller="Item" asp-action="Edit" asp-route-id="@i.Id" class="btn btn-sm">Edit</a>
+
+                                    <form asp-controller="Item" asp-action="Delete" asp-route-id="@i.Id" method="post" class="m-0">
+                                        <button type="submit" class="btn btn-sm" onclick="return confirm('Are you sure you want to delete this item?');">Delete</button>
+                                    </form>
+                                }
+                                else if (i.Quantity > 0 && (i.IsAvailable ?? true))
+                                {
+                                    <a asp-controller="Borrowing" asp-action="BorrowingCreateForm" asp-route-itemId="@i.Id" class="btn btn-sm">Request to Borrow</a>
+                                }
+                                else
+                                {
+                                    <span class="btn btn-sm disabled">Unavailable</span>
                                 }
                             </div>
-
-                            @if (assist.Status == "Pending")
-                            {
-                                <div class="d-flex gap-2 flex-shrink-0"> 
-                                    <form asp-controller="MyPosts" asp-action="Accept" method="post" onsubmit="return confirm('Accept this assist request?')";>
-                                        <input type="hidden" name="id" value="@assist.AssistId" />
-                                        <input type="hidden" name="type" value="Assist" />
-                                        <button type="submit" class="btn btn-sm btn-success">Accept</button>
-                                    </form>
-                                    <form asp-controller="MyPosts" asp-action="Reject" method="post" onsubmit="return confirm('Reject this assist request?')";>
-                                        <input type="hidden" name="id" value="@assist.AssistId" />
-                                        <input type="hidden" name="type" value="Assist" />
-                                        <button type="submit" class="btn btn-sm btn-danger">Reject</button>
-                                    </form>
-                                </div>
-                            }
-                            else
-                            {
-                                 <div>
-                                    <p>Status: <span class="badge bg-secondary ms-1"> @assist.Status</span></p>
-                                </div>
-                            }
                         </div>
-                    }
-                </div>
-            }
 
-        </div>
-    }
+                        @{
+                            var itemBorrows = allBorrows.Where(b => b.ItemId == i.Id).ToList();
+                        }
 
-    if (post is Item i)
-    {
-        <div class="card">
-            <div style="display: flex; justify-content: space-between;">
-                <strong>[ITEM]</strong>
-                <span>@i.Quantity <label>Available</label></span>
-            </div>
+                        @if (itemBorrows.Any())
+                        {
+                            <div class="hs-offers">
+                                <small>Assist Offers (@itemBorrows.Count)</small>
 
-            <h3>@i.Title</h3>
-
-            @if (!string.IsNullOrEmpty(i.ImageUrl))
-            {
-                <input type="checkbox" id="@i.Id" hidden />
-                <label for="@i.Id">View photo</label>
-
-                <div class="pic">
-                    <img src="@i.ImageUrl" alt="preview" width="200" />
-                </div>
-            }
-
-            <p>@i.Description</p>
-
-            <p><strong>Price:</strong> @i.Price / day</p>
-
-            <p><a asp-controller="Profile" asp-action="Details" asp-route-id="@i.UserId" target="_blank" style="color: gray;">@i.User.FirstName @i.User.LastName</a>
-                @FormatRating(i.UserId, i.User.Rating) Rating </p>
-
-            @if (i.UserId == _userManager.GetUserId(User)){ //Hides the buttons if you're not the user who posted; requires the inject thing?
-            <div style="margin-top: 8px;">
-                <a asp-controller="Item" asp-action="Edit" asp-route-id="@i.Id" class="btn btn-sm border" style="color: Black; border-color: Black;">
-                    Edit
-                </a>
-            
-                <form asp-controller="Item" asp-action="Delete" asp-route-id="@i.Id" method="post" style="display: inline;">
-                    <button type="submit" class="btn btn-sm border" onclick="return confirm('Are you sure you want to delete this item?');">Delete</button>
-                </form>
-            </div>
-            }
-            else if (i.Quantity > 0 && (i.IsAvailable ?? true))
-            {
-                <div style="margin-top: 8px;">
-                    <a asp-controller="Borrowing" asp-action="BorrowingCreateForm" asp-route-itemId="@i.Id" class="btn btn-sm border" style="color: Black; border-color: Black;">
-                        Request to Borrow
-                    </a>
-                </div>
-            }
-            else
-            {
-                <div style="margin-top: 8px;">
-                    <span class="btn btn-sm border disabled" style="color: Gray; border-color: Gray;">
-                        Unavailable
-                    </span>
-                </div>
-            }
-
-            @{
-                var itemBorrows = allBorrows.Where(b => b.ItemId == i.Id).ToList();
-             }
-
-            @if (itemBorrows.Any())
-            {
-                <div class="mt-3 ms-4 ps-3 border-start border-2">
-                    <small> Assist Offers (@itemBorrows.Count)</small>
-
-                    @foreach (var borrows in itemBorrows)
-                    {
-                        bool canRateBorrower = IsRateableStatus(borrows.Status) && !string.IsNullOrEmpty(borrows.UserId);
-
-                        <div class="card">
-                            <div class="d-flex justify-content-between align-items-start gap-2">
-                                <div>
-                                    <p><a asp-controller="Profile" asp-action="Details" asp-route-id="@borrows.UserId" target="_blank" style="color:black";>@borrows.User.FirstName @borrows.User.LastName</a>
-                                    @FormatRating(borrows.UserId, borrows.User.Rating) Rating </p>
-
-                                    @if (!string.IsNullOrEmpty(borrows.Notes))
-                                    {
-                                        <p>@borrows.Notes</p>
-                                    }
-                                </div>
-
-                                @if (canRateBorrower)
+                                @foreach (var borrows in itemBorrows)
                                 {
-                                    <button type="button"
-                                            class="btn btn-sm border flex-shrink-0"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#rateBorrowModal-@borrows.BorrowId">
-                                        @(borrows.BorrowerRating.HasValue ? $"Rated {borrows.BorrowerRating} ★" : $"Rate {borrows.User?.FirstName ?? "Borrower"}")
-                                    </button>
+                                    bool canRateBorrower = IsRateableStatus(borrows.Status) && !string.IsNullOrEmpty(borrows.UserId);
+
+                                    <div class="card">
+                                        <div class="d-flex justify-content-between align-items-start gap-2">
+                                            <div>
+                                                <p>
+                                                    <a asp-controller="Profile" asp-action="Details" asp-route-id="@borrows.UserId" target="_blank" style="color: black;">@borrows.User.FirstName @borrows.User.LastName</a>
+                                                    @FormatRating(borrows.UserId, borrows.User.Rating) Rating
+                                                </p>
+
+                                                @if (!string.IsNullOrEmpty(borrows.Notes))
+                                                {
+                                                    <p>@borrows.Notes</p>
+                                                }
+                                            </div>
+
+                                            @if (canRateBorrower)
+                                            {
+                                                <button type="button"
+                                                        class="btn btn-sm hs-mini flex-shrink-0"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#rateBorrowModal-@borrows.BorrowId">
+                                                    @(borrows.BorrowerRating.HasValue ? $"Rated {borrows.BorrowerRating} ★" : $"Rate {borrows.User?.FirstName ?? "Borrower"}")
+                                                </button>
+                                            }
+                                        </div>
+
+                                        @if (borrows.Status == "Pending")
+                                        {
+                                            <div class="d-flex gap-2 flex-shrink-0">
+                                                <form asp-controller="MyPosts" asp-action="Accept" method="post" onsubmit="return confirm('Accept this request to borrow?');">
+                                                    <input type="hidden" name="id" value="@borrows.BorrowId" />
+                                                    <input type="hidden" name="type" value="Borrow" />
+                                                    <button type="submit" class="btn btn-sm btn-success">Accept</button>
+                                                </form>
+                                                <form asp-controller="MyPosts" asp-action="Reject" method="post" onsubmit="return confirm('Reject this request to borrow?');">
+                                                    <input type="hidden" name="id" value="@borrows.BorrowId" />
+                                                    <input type="hidden" name="type" value="Borrow" />
+                                                    <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                                                </form>
+                                            </div>
+                                        }
+                                        else if (borrows.Status != "Rejected")
+                                        {
+                                            <form asp-controller="MyPosts" asp-action="UpdateBorrowStatus" method="post" class="flex-shrink-0">
+                                                <input type="hidden" name="borrowId" value="@borrows.BorrowId" />
+                                                <select name="status" class="form-select form-select-sm w-auto hs-select" onchange="this.form.submit()">
+                                                    <option value="Accepted" selected="@(borrows.Status == "Accepted")">Accepted</option>
+                                                    <option value="Borrowed" selected="@(borrows.Status == "Borrowed")">Borrowed</option>
+                                                    <option value="Returned" selected="@(borrows.Status == "Returned")">Returned</option>
+                                                    <option value="Not Returned" selected="@(borrows.Status == "Not Returned")">Not Returned</option>
+                                                    <option value="Completed" selected="@(borrows.Status == "Completed")">Completed</option>
+                                                </select>
+                                            </form>
+                                        }
+                                    </div>
                                 }
                             </div>
+                        }
+                    </div>
+                }
 
-                            @if (borrows.Status == "Pending")
-                            {
-                                <div class="d-flex gap-2 flex-shrink-0"> 
-                                    <form asp-controller="MyPosts" asp-action="Accept" method="post" onsubmit="return confirm('Accept this request to borrow?')";>
-                                        <input type="hidden" name="id" value="@borrows.BorrowId" />
-                                        <input type="hidden" name="type" value="Borrow" />
-                                        <button type="submit" class="btn btn-sm btn-success">Accept</button>
-                                    </form>
-                                    <form asp-controller="MyPosts" asp-action="Reject" method="post" onsubmit="return confirm('Reject this request to borrow?')";>
-                                        <input type="hidden" name="id" value="@borrows.BorrowId" />
-                                        <input type="hidden" name="type" value="Borrow" />
-                                        <button type="submit" class="btn btn-sm btn-danger">Reject</button>
-                                    </form>
-                                </div>
-                            }
-                            else if(borrows.Status != "Rejected")
-                            {
-                                <form asp-controller="MyPosts" asp-action="UpdateBorrowStatus" method="post" class="flex-shrink-0">
-                                    <input type="hidden" name="borrowId" value="@borrows.BorrowId" />
-                                    <select name="status" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
-                                        <option value="Accepted" selected="@(borrows.Status == "Accepted")">Accepted</option>
-                                        <option value="Borrowed" selected="@(borrows.Status == "Borrowed")">Borrowed</option>
-                                        <option value="Returned" selected="@(borrows.Status == "Returned")">Returned</option>
-                                        <option value="Not Returned" selected="@(borrows.Status == "Not Returned")">Not Returned</option>
-                                        <option value="Completed" selected="@(borrows.Status == "Completed")">Completed</option>
-                                    </select>
-                                </form>
-                            }
-                        </div>
-                    }
-                </div>
-            }
-        </div>
-    }
+                if (post is Service s)
+                {
+                    <div class="card">
+                        <span class="hs-tag">Service</span>
+                        <h3>@s.Title</h3>
 
-    if (post is Service s)
-    {
-        <div class="card">
-            <strong>[SERVICE]</strong>
-            <h3>@s.Title</h3>
+                        @if (!string.IsNullOrEmpty(s.ImageUrl))
+                        {
+                            <input type="checkbox" id="@s.ServiceId" hidden />
+                            <label for="@s.ServiceId">View photo</label>
 
-            @if (!string.IsNullOrEmpty(s.ImageUrl))
-            {
-                <input type="checkbox" id="@s.ServiceId" hidden />
-                <label for="@s.ServiceId">View photo</label>
+                            <div class="pic">
+                                <img src="@s.ImageUrl" alt="preview" width="200" />
+                            </div>
+                        }
 
-                <div class="pic">
-                    <img src="@s.ImageUrl" alt="preview" width="200" />
-                </div>
-            }
+                        <p>@s.Description</p>
 
-            <p>@s.Description</p>
+                        <p class="hs-price"><span class="hs-amount">@s.Price</span></p>
 
-            <p><strong>Price:</strong> @s.Price</p>
+                        <div class="hs-foot">
+                            <p class="hs-user">
+                                <a asp-controller="Profile" asp-action="Details" asp-route-id="@s.UserId" target="_blank" style="color: gray;">@s.User.FirstName @s.User.LastName</a>
+                                @FormatRating(s.UserId, s.User.Rating) Rating
+                            </p>
 
-            <p><a asp-controller="Profile" asp-action="Details" asp-route-id="@s.UserId" target="_blank" style="color: gray;">@s.User.FirstName @s.User.LastName</a>
-                @FormatRating(s.UserId, s.User.Rating) Rating</p>
-
-            @if (s.UserId == _userManager.GetUserId(User)){ //Hides the buttons if you're not the user who posted; requires the inject thing?
-            <div style="margin-top: 8px;">
-                <a asp-controller="Service" asp-action="Edit" asp-route-id="@s.ServiceId" class="btn btn-sm border" style="color: Black; border-color: Black;">
-                    Edit
-                </a>
-            
-                <form asp-controller="Service" asp-action="Delete" asp-route-id="@s.ServiceId" method="post" style="display: inline;">
-                    <button type="submit" class="btn btn-sm border" onclick="return confirm('Are you sure you want to delete this item?');">Delete</button>
-                </form>
-            </div>
-            }
-            else
-            {
-                <div style="margin-top: 8px;">
-                    <a asp-controller="Borrowing" asp-action="BorrowingCreateForm" asp-route-serviceId="@s.ServiceId" class="btn btn-sm border" style="color: Black; border-color: Black;">
-                        Request Service
-                    </a>
-                </div>
-            }
-
-             @{
-                var serviceBorrows = allBorrows.Where(b => b.ServiceId == s.ServiceId).ToList();
-             }
-
-            @if (serviceBorrows.Any())
-            {
-                <div class="mt-3 ms-4 ps-3 border-start border-2">
-                    <small> Assist Offers (@serviceBorrows.Count)</small>
-
-                    @foreach (var borrows in serviceBorrows)
-                    {
-                        bool canRateRequester = IsRateableStatus(borrows.Status) && !string.IsNullOrEmpty(borrows.UserId);
-
-                        <div class="card">
-                            <div class="d-flex justify-content-between align-items-start gap-2">
-                                <div>
-                                    <p><a asp-controller="Profile" asp-action="Details" asp-route-id="@borrows.UserId" target="_blank" style="color:black";>@borrows.User.FirstName @borrows.User.LastName</a>
-                                    @FormatRating(borrows.UserId, borrows.User.Rating) Rating </p>
-
-                                    @if (!string.IsNullOrEmpty(borrows.Notes))
-                                    {
-                                        <p>@borrows.Notes</p>
-                                    }
-                                </div>
-
-                                @if (canRateRequester)
+                            <div class="d-flex align-items-center gap-2">
+                                @if (s.UserId == currentUserId) @* Hides the buttons if you're not the user who posted *@
                                 {
-                                    <button type="button"
-                                            class="btn btn-sm border flex-shrink-0"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#rateBorrowModal-@borrows.BorrowId">
-                                        @(borrows.BorrowerRating.HasValue ? $"Rated {borrows.BorrowerRating} ★" : $"Rate {borrows.User?.FirstName ?? "User"}")
-                                    </button>
+                                    <a asp-controller="Service" asp-action="Edit" asp-route-id="@s.ServiceId" class="btn btn-sm">Edit</a>
+
+                                    <form asp-controller="Service" asp-action="Delete" asp-route-id="@s.ServiceId" method="post" class="m-0">
+                                        <button type="submit" class="btn btn-sm" onclick="return confirm('Are you sure you want to delete this item?');">Delete</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <a asp-controller="Borrowing" asp-action="BorrowingCreateForm" asp-route-serviceId="@s.ServiceId" class="btn btn-sm">Request Service</a>
                                 }
                             </div>
-
-                            @if (borrows.Status == "Pending")
-                            {
-                               <div class="d-flex gap-2 flex-shrink-0"> 
-                                    <form asp-controller="MyPosts" asp-action="Accept" method="post" onsubmit="return confirm('Accept this request service?')";>
-                                        <input type="hidden" name="id" value="@borrows.BorrowId" />
-                                        <input type="hidden" name="type" value="Borrow" />
-                                        <button type="submit" class="btn btn-sm btn-success">Accept</button>
-                                    </form>
-                                    <form asp-controller="MyPosts" asp-action="Reject" method="post" onsubmit="return confirm('Reject this request service?')";>
-                                        <input type="hidden" name="id" value="@borrows.BorrowId" />
-                                        <input type="hidden" name="type" value="Borrow" />
-                                        <button type="submit" class="btn btn-sm btn-danger">Reject</button>
-                                    </form>
-                                </div>
-                            }
-                            else if(borrows.Status != "Rejected")
-                            {
-                                <form asp-controller="MyPosts" asp-action="UpdateBorrowStatus" method="post" class="flex-shrink-0">
-                                    <input type="hidden" name="borrowId" value="@borrows.BorrowId" />
-                                    <select name="status" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
-                                        <option value="Accepted" selected="@(borrows.Status == "Accepted")">Accepted</option>
-                                        <option value="Ongoing" selected="@(borrows.Status == "Ongoing")">Ongoing</option>
-                                        <option value="Incomplete" selected="@(borrows.Status == "Incomplete")">Incomplete</option>
-                                        <option value="Completed" selected="@(borrows.Status == "Completed")">Completed</option>
-                                    </select>
-                                </form>
-                            }
                         </div>
-                    }
-                </div>
-            }
 
+                        @{
+                            var serviceBorrows = allBorrows.Where(b => b.ServiceId == s.ServiceId).ToList();
+                        }
+
+                        @if (serviceBorrows.Any())
+                        {
+                            <div class="hs-offers">
+                                <small>Assist Offers (@serviceBorrows.Count)</small>
+
+                                @foreach (var borrows in serviceBorrows)
+                                {
+                                    bool canRateRequester = IsRateableStatus(borrows.Status) && !string.IsNullOrEmpty(borrows.UserId);
+
+                                    <div class="card">
+                                        <div class="d-flex justify-content-between align-items-start gap-2">
+                                            <div>
+                                                <p>
+                                                    <a asp-controller="Profile" asp-action="Details" asp-route-id="@borrows.UserId" target="_blank" style="color: black;">@borrows.User.FirstName @borrows.User.LastName</a>
+                                                    @FormatRating(borrows.UserId, borrows.User.Rating) Rating
+                                                </p>
+
+                                                @if (!string.IsNullOrEmpty(borrows.Notes))
+                                                {
+                                                    <p>@borrows.Notes</p>
+                                                }
+                                            </div>
+
+                                            @if (canRateRequester)
+                                            {
+                                                <button type="button"
+                                                        class="btn btn-sm hs-mini flex-shrink-0"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#rateBorrowModal-@borrows.BorrowId">
+                                                    @(borrows.BorrowerRating.HasValue ? $"Rated {borrows.BorrowerRating} ★" : $"Rate {borrows.User?.FirstName ?? "User"}")
+                                                </button>
+                                            }
+                                        </div>
+
+                                        @if (borrows.Status == "Pending")
+                                        {
+                                            <div class="d-flex gap-2 flex-shrink-0">
+                                                <form asp-controller="MyPosts" asp-action="Accept" method="post" onsubmit="return confirm('Accept this request service?');">
+                                                    <input type="hidden" name="id" value="@borrows.BorrowId" />
+                                                    <input type="hidden" name="type" value="Borrow" />
+                                                    <button type="submit" class="btn btn-sm btn-success">Accept</button>
+                                                </form>
+                                                <form asp-controller="MyPosts" asp-action="Reject" method="post" onsubmit="return confirm('Reject this request service?');">
+                                                    <input type="hidden" name="id" value="@borrows.BorrowId" />
+                                                    <input type="hidden" name="type" value="Borrow" />
+                                                    <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                                                </form>
+                                            </div>
+                                        }
+                                        else if (borrows.Status != "Rejected")
+                                        {
+                                            <form asp-controller="MyPosts" asp-action="UpdateBorrowStatus" method="post" class="flex-shrink-0">
+                                                <input type="hidden" name="borrowId" value="@borrows.BorrowId" />
+                                                <select name="status" class="form-select form-select-sm w-auto hs-select" onchange="this.form.submit()">
+                                                    <option value="Accepted" selected="@(borrows.Status == "Accepted")">Accepted</option>
+                                                    <option value="Ongoing" selected="@(borrows.Status == "Ongoing")">Ongoing</option>
+                                                    <option value="Incomplete" selected="@(borrows.Status == "Incomplete")">Incomplete</option>
+                                                    <option value="Completed" selected="@(borrows.Status == "Completed")">Completed</option>
+                                                </select>
+                                            </form>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            }
         </div>
-    }
-}
+    </div>
+
+    <div class="hs-bar"></div>
+</div>
 
 @* BOOTSTRAP MODALS FOR RATING HELPERS & BORROWERS/REQUESTERS *@
 @foreach (var assistModal in allAssists.Where(a => IsRateableStatus(a.Status) && !string.IsNullOrEmpty(a.HelperUserId)))

@@ -4,36 +4,43 @@
     ViewData["Title"] = "Login";
 }
 
-<h2>Hiram Sinta Login</h2>
-<form asp-controller="Account" asp-action="Login" method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    
-    <div>
-        <label asp-for="Email">Email:</label>
-        <input asp-for="Email" type="Email" class="form-control" />
-        <span asp-validation-for="Email" class="text-danger"></span>
+<div class="login-page">
+    <div class="login-container">
+
+        <h2 class="login-title">Hiram Sinta Login</h2>
+        <form asp-controller="Account" asp-action="Login" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="login-group">
+                <label asp-for="Email">Email:</label>
+                <input asp-for="Email" type="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="login-group">
+                <label asp-for="StudentId">Student ID:</label>
+                <input asp-for="StudentId" class="form-control" />
+                <span asp-validation-for="StudentId" class="text-danger"></span>
+            </div>
+
+            <div class="login-group">
+                <label asp-for="Password">Password:</label>
+                <input asp-for="Password" type="password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <br />
+            <button type="submit" class="login-btn">Log In</button>
+
+        </form>
+
+        <div class="login-register-link">
+            <a asp-controller="Account" asp-action="Register">Create an Account</a>
+        </div>
+
+        <div class="forgot-password-link">
+            <a asp-controller="Account" asp-action="ForgotPassword">Forgot Password?</a>
+        </div>
+
     </div>
-        
-    <div>
-        <label asp-for="StudentId">Student ID:</label>
-        <input asp-for="StudentId" class="form-control" />
-        <span asp-validation-for="StudentId" class="text-danger"></span>
-    </div>
-
-    <div>
-        <label asp-for="Password">Password:</label>
-        <input asp-for="Password" type="password" class="form-control" />
-        <span asp-validation-for="Password" class="text-danger"></span>
-    </div>
-
-    <div class="text-end mt-1">
-    <a asp-controller="Account" asp-action="ForgotPassword">Forgot Password?</a>
-    </div>
-
-    <br />
-    <button type="submit">Log In</button>
-
-</form>
-
-<br />
-<a asp-controller="Account" asp-action="Register">Create an Account</a>
+</div>

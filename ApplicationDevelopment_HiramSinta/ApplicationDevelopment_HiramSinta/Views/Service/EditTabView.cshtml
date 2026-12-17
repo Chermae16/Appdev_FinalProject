@@ -4,48 +4,66 @@
     ViewData["Title"] = "Edit Item";
 }
 
-<h1>EDIT SERVICE</h1>
+<div class="hs-page">
+    <div class="hs-bar"></div>
 
-<form asp-action="Edit" asp-controller="Service" method="post" enctype="multipart/form-data">
-    @Html.AntiForgeryToken()
-
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <input type="hidden" asp-for="Id" />
-    <input type="hidden" asp-for="ImageUrl" />
-
-    <div>
-        <label asp-for="Title">Service Title</label>
-        <input asp-for="Title" class="form-control" />
-        <span asp-validation-for="Title" class="text-danger"></span>
+    <div class="hs-header">
+        <div class="hs-logo">HIRAM SINTA</div>
     </div>
 
-    <div>
-        <label asp-for="Description">Details</label>
-        <input asp-for="Description" class="form-control" />
-        <span asp-validation-for="Description" class="text-danger"></span>
-    </div>
+    <div class="hs-content">
+        <div class="hs-card">
 
-    <div>
-        <label asp-for="Price"></label>
-        <input asp-for="Price" class="form-control" />
-        <span asp-validation-for="Price" class="text-danger"></span>
-    </div>
+            <h1>EDIT SERVICE</h1>
 
-    @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
-    {
-        <div class="mb-3">
-            <label class="form-label">Current Photo</label>
-            <div>
-                <img src="@Model.ImageUrl" alt="Current item photo" width="200" />
-            </div>
+            <form asp-action="Edit" asp-controller="Service" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="ImageUrl" />
+
+                <div>
+                    <label asp-for="Title">Service Title</label>
+                    <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Description">Details</label>
+                    <input asp-for="Description" class="form-control hs-details" />
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Price"></label>
+                    <input asp-for="Price" class="form-control" />
+                    <span asp-validation-for="Price" class="text-danger"></span>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                {
+                    <div class="mb-3">
+                        <label class="form-label">Current Photo</label>
+                        <div>
+                            <img src="@Model.ImageUrl" alt="Current item photo" width="200" />
+                        </div>
+                    </div>
+                }
+
+                <div class="mb-3">
+                    <label class="form-label">Change Photo (optional)</label>
+                    <input type="file" name="imageFile" class="form-control" />
+                </div>
+
+                <div class="hs-actions">
+                    <button type="submit" class="hs-btn">Save Changes</button>
+                    <a asp-action="Index" asp-controller="Home" class="hs-btn">Cancel</a>
+                </div>
+            </form>
+
         </div>
-    }
-
-    <div class="mb-3">
-        <label class="form-label">Change Photo (optional)</label>
-        <input type="file" name="imageFile" class="form-control" />
     </div>
 
-    <button type="submit">Save Changes</button>
-    <a asp-action="Index" asp-controller="Home">Cancel</a>
-</form>
+    <div class="hs-bar"></div>
+</div>

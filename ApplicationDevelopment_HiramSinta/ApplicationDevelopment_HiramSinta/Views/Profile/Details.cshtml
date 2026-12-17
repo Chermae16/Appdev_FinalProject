@@ -1,44 +1,77 @@
 ﻿@model ApplicationDevelopment_HiramSinta.Models.ViewModels.ProfileViewModel
 
-<div class="d-flex justify-content-between align-items-center">
-    <h2>@Model.FirstName @Model.MiddleName @Model.LastName @Model.Suffix</h2>
-
-    @if (Model.isUser) 
-    {
-        <div class="d-flex gap-2"> 
-            <a asp-controller="MyPosts" asp-action="Index" class="btn btn-sm border" style="color: Black; border-color: Black;">
-                My Posts
-            </a> 
-            <a asp-controller="Transactions" asp-action="Index" class="btn btn-sm border" style="color: Black; border-color: Black;">
-                Ongoing Transactions
-            </a>
-        </div>
-    } <!-- Don't forget to change paths later -->
-</div>
-
-<hr />
-
-<div>
-    @if (Model.isUser)
-    {
-        <p><strong>Email:</strong> @Model.Email</p>            
-    }
-    <p><strong>Department:</strong> @(Model.Department ?? "")</p>
-    <p><strong>Course, Year & Section:</strong> @(Model.CourseYearSec ?? "")</p>
-    <p><strong>Contact Number:</strong> @(Model.Contact ?? "")</p>
-    <strong>Social Medias:</strong> 
-    <p style="white-space: pre-line;">@(Model.SocialMedia ?? "")</p>
-    <p><strong>Rating:</strong> @((Model.Rating ?? 0.0f).ToString("0.0")) </p>
-    <br />
-</div>
-
-@if (Model.isUser)
-{
-    <a asp-controller="Profile" asp-action="Edit" class="btn btn-sm border" style="color: Black; border-color: Black;">
-        Edit Profile
-    </a>
-
-    <form asp-controller="Account" asp-action="Logout" method="post" style="display: inline;">
-        <button type="submit" class="btn btn-sm border">Logout</button>
-    </form>
+@{
+    ViewData["Title"] = "Profile";
 }
+
+<div class="hs-page hs-profile">
+    <div class="hs-bar"></div>
+
+    <div class="hs-header">
+        <div class="hs-profile-id">
+            <div class="hs-avatar">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z" />
+                </svg>
+            </div>
+            <div>
+                <div class="hs-name">@Model.FirstName @Model.MiddleName @Model.LastName @Model.Suffix</div>
+                @if (Model.isUser)
+                {
+                    <div class="hs-email">@Model.Email</div>
+                }
+            </div>
+        </div>
+
+        <div class="hs-actions">
+            @if (Model.isUser)
+            {
+                <a asp-controller="Profile" asp-action="Edit" class="hs-btn">Edit Profile</a>
+            }
+            <a asp-controller="Home" asp-action="Index" class="hs-btn">Back to Home</a>
+        </div>
+    </div>
+
+    <div class="hs-content">
+        <div class="hs-profile-body">
+
+            @if (Model.isUser)
+            {
+                <div class="hs-tabs">
+                    <a asp-controller="MyPosts" asp-action="Index">My Post</a>
+                    <a asp-controller="Transactions" asp-action="Index">Ongoing Transaction</a>
+                </div> <!-- Don't forget to change paths later -->
+            }
+
+            <div class="hs-field">
+                <label>Course, Year and Section</label>
+                <div class="hs-value">@(Model.CourseYearSec ?? "")</div>
+            </div>
+
+            <div class="hs-field">
+                <label>Contact Number</label>
+                <div class="hs-value">@(Model.Contact ?? "")</div>
+            </div>
+
+            <div class="hs-field">
+                <label>Social Media</label>
+                <div class="hs-value hs-value-tall" style="white-space: pre-line;">@(Model.SocialMedia ?? "")</div>
+            </div>
+
+            <div class="hs-field">
+                <label>Ratings</label>
+                <div class="hs-value">@((Model.Rating ?? 0.0f).ToString("0.0"))</div>
+            </div>
+
+            @if (Model.isUser)
+            {
+                <form asp-controller="Account" asp-action="Logout" method="post" class="hs-logout">
+                    <button type="submit">Log out</button>
+                </form>
+            }
+        </div>
+    </div>
+
+    <div class="hs-bar"></div>
+</div>
