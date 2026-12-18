@@ -1,4 +1,6 @@
-﻿namespace ApplicationDevelopment_HiramSinta.Models.ViewModels
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace ApplicationDevelopment_HiramSinta.Models.ViewModels
 {
     public class ProfileViewModel
     {
@@ -14,6 +16,8 @@
         //Editable fields
         public string? Department { get; set; } = string.Empty;
         public string? CourseYearSec { get; set; } = string.Empty;
+
+        [RegularExpression(@"^(09|\+639)\d{9}$", ErrorMessage = "Please enter a valid contact number in 09XXXXXXXXX or +639XXXXXXXXX format.")]
         public string? Contact { get; set; } = string.Empty;
         public string? SocialMedia { get; set; } = string.Empty;
     }

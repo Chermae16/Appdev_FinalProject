@@ -152,7 +152,7 @@
         <div class="post-grid">
             @foreach (var post in Model)
             {
-                if (post is RequestsModel req)
+                if (post is RequestsModel req && @req.NeedBy >= DateTime.Now)
                 {
                     <div>
                         <div class="card @(req.isUrgent ? "hs-urgent" : "")">

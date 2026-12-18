@@ -23,40 +23,51 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model)
         {
             if (ModelState.IsValid)
             {
-                var user = await userManager.FindByNameAsync(model.StudentId);
+                var user = await userManager.FindByNameAsync(model.StudentId!);
 
-                if (user != null && user.Email == model.Email)
+                if (user == null && (user = await userManager.FindByEmailAsync(model.Email!)) == null)
                 {
-                    if (user.AccountStatus == "Pending")
-                    {
-                        ModelState.AddModelError(string.Empty, "Your account verification is still pending. Please wait for approval.");
-                        return View(model);
-                    }
-
-                    if (user.AccountStatus == "Rejected")
-                    {
-                        ModelState.AddModelError(string.Empty, "Your account registration has been rejected. Please try again with a valid ID.");
-                        return View(model);
-                    }
-
-                    var result = await signInManager.PasswordSignInAsync(model.StudentId, model.Password, false, false);
-                    //Checks if the StudentID and Password is correct, the two false are for "Remember Me" and "Lockout on Failure"
-
-                    if (result.Succeeded)
-                    {
-                        if (await userManager.IsInRoleAsync(user, "Admin"))
-                        {
-                            return RedirectToAction("Dashboard", "Admin"); //If admin, to dashboard
-                        }
-                        return RedirectToAction("Index", "Home"); //main feed
-                    }
+                    ModelState.AddModelError(string.Empty, "Account does not exist. Please register first.");
+                    return View(model);
                 }
+
+                if (user.NormalizedEmail != model.Email.ToUpper())
+                {
                     ModelState.AddModelError(string.Empty, "Email, Student ID, or Password is incorrect.");
                     return View(model);
+                }
+
+                if (user.AccountStatus == "Pending")
+                {
+                    ModelState.AddModelError(string.Empty, "Your account verification is still pending. Please wait for approval.");
+                    return View(model);
+                }
+
+                if (user.AccountStatus == "Rejected")
+                {
+                    ModelState.AddModelError(string.Empty, "Your account registration has been rejected. Please try again with a valid ID.");
+                    return View(model);
+                }
+
+                var result = await signInManager.PasswordSignInAsync(model.StudentId, model.Password, false, false);
+                //Checks if the StudentID and Password is correct, the two false are for "Remember Me" and "Lockout on Failure"
+
+                if (result.Succeeded)
+                {
+                    if (await userManager.IsInRoleAsync(user, "Admin"))
+                    {
+                        return RedirectToAction("Dashboard", "Admin"); //If admin, to dashboard
+                    }
+                    return RedirectToAction("Index", "Home"); //main feed
+                }
+
+                ModelState.AddModelError(string.Empty, "Email, Student ID, or Password is incorrect.");
+                return View(model);
             }
             return View(model);
         }
@@ -67,6 +78,7 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
             if (ModelState.IsValid)

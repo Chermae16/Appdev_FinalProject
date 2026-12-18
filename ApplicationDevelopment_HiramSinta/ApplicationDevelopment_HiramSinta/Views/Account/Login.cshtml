@@ -29,6 +29,10 @@
                 <span asp-validation-for="Password" class="text-danger"></span>
             </div>
 
+            <div class="forgot-password-link">
+                <a asp-controller="Account" asp-action="ForgotPassword">Forgot Password?</a>
+            </div>
+
             <br />
             <button type="submit" class="login-btn">Log In</button>
 
@@ -36,10 +40,6 @@
 
         <div class="login-register-link">
             <a asp-controller="Account" asp-action="Register">Create an Account</a>
-        </div>
-
-        <div class="forgot-password-link">
-            <a asp-controller="Account" asp-action="ForgotPassword">Forgot Password?</a>
         </div>
 
     </div>
