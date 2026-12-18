@@ -95,6 +95,8 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
                 vm.Service = service.Title;
                 vm.Type = "Service";
                 vm.Quantity = 1;
+                vm.ReturnBy = vm.NeedBy.AddHours(1);
+                ModelState.Remove("ReturnBy");
             }
 
             if (!ModelState.IsValid)

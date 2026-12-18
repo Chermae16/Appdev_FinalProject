@@ -252,9 +252,19 @@
                                         @(existingAssistRating.HasValue ? $"Rated {existingAssistRating} ★" : $"Rate {targetNameForAssist}")
                                     </button>
                                 }
-                            </div>
-                        </div>
-                    </div>
+                          </div>
+                       </div>
+                           @if (!string.IsNullOrEmpty(assist.Notes))
+                           {
+                           <div class="border-start border-2 ps-3 mt-1">
+                               <div class="border rounded p-3 bg-white">
+                                    
+                                    <p><strong>Notes: </strong>@assist.Notes</p>
+                                    
+                               </div>
+                           </div>
+                           }
+                   </div>
                 }
 
                 @* BORROW MODEL (ITEM) *@
@@ -312,6 +322,17 @@
                                 }
                             </div>
                         </div>
+                             <div class="border-start border-2 ps-3 mt-1">
+                                   <div class="border rounded p-3 bg-white">
+                                            <p><strong>Quantity:</strong> @borrowItem.Quantity</p>
+                                            <p><strong>Need By:</strong> @borrowItem.NeedBy</p>
+                                            
+                                            @if (!string.IsNullOrEmpty(borrowItem.Notes))
+                                            {
+                                                <p><strong>Notes:</strong> @borrowItem.Notes</p>
+                                            }
+                                   </div>
+                            </div>
                     </div>
                 }
 
@@ -365,6 +386,19 @@
                                 }
                             </div>
                         </div>
+
+                        <div class="border-start border-2 ps-3 mt-1">
+                                <div class="border rounded p-3 bg-white">
+                                        
+                                        <p><strong>Need By:</strong> @borrowService.NeedBy</p>
+                                            
+                                        @if (!string.IsNullOrEmpty(borrowService.Notes))
+                                        {
+                                            <p><strong>Notes:</strong> @borrowService.Notes</p>
+                                        }
+                                </div>
+                        </div>
+
                     </div>
                 }
             }

@@ -201,7 +201,7 @@
 
                                                 @if (!string.IsNullOrEmpty(assist.Notes))
                                                 {
-                                                    <p>@assist.Notes</p>
+                                                    <p><strong>Notes:</strong> @assist.Notes</p>
                                                 }
                                             </div>
 
@@ -234,7 +234,7 @@
                                         else
                                         {
                                             <div>
-                                                <p>Status: <span class="hs-status @(assist.Status == "Rejected" ? "hs-status-bad" : "hs-status-ok")">@assist.Status</span></p>
+                                                <p><strong>Status:</strong> <span class="hs-status @(assist.Status == "Rejected" ? "hs-status-bad" : "hs-status-ok")">@assist.Status</span></p>
                                             </div>
                                         }
                                     </div>
@@ -314,10 +314,13 @@
                                                     <a asp-controller="Profile" asp-action="Details" asp-route-id="@borrows.UserId" target="_blank" style="color: black;">@borrows.User.FirstName @borrows.User.LastName</a>
                                                     @FormatRating(borrows.UserId, borrows.User.Rating) Rating
                                                 </p>
+                                                    
+                                                <p><strong>Quantity:</strong> @borrows.Quantity</p>
+                                                <p><strong>Need By:</strong> @borrows.NeedBy</p>
 
                                                 @if (!string.IsNullOrEmpty(borrows.Notes))
                                                 {
-                                                    <p>@borrows.Notes</p>
+                                                    <p><Strong>Notes:</Strong> @borrows.Notes</p>
                                                 }
                                             </div>
 
@@ -430,9 +433,11 @@
                                                     @FormatRating(borrows.UserId, borrows.User.Rating) Rating
                                                 </p>
 
+                                                <p><strong>Need By:</strong> @borrows.NeedBy</p>
+
                                                 @if (!string.IsNullOrEmpty(borrows.Notes))
                                                 {
-                                                    <p>@borrows.Notes</p>
+                                                    <p><strong>Notes:</strong> @borrows.Notes</p>
                                                 }
                                             </div>
 
