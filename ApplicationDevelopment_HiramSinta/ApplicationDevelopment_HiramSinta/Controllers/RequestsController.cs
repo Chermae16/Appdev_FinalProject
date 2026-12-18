@@ -82,7 +82,7 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Edit (int id)
+        public async Task<IActionResult> Edit(int id)
         {
             if (id == null) return NotFound();
 
@@ -135,7 +135,7 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
             {
                 if (!string.IsNullOrEmpty(request.PhotoPath)) //Deletes old photo
                 {
-                    string oldFullPath = Path.Combine(Directory.GetCurrentDirectory(),"wwwroot",request.PhotoPath.TrimStart('/'));
+                    string oldFullPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", request.PhotoPath.TrimStart('/'));
 
                     if (System.IO.File.Exists(oldFullPath))
                     {
@@ -163,7 +163,7 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
             request.Quantity = model.Quantity;
             request.NeedBy = model.NeedBy;
             request.isUrgent = model.isUrgent;
-            
+
             await _context.SaveChangesAsync();
 
             return RedirectToAction("Index", "Home");
@@ -185,12 +185,22 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
             // Delete the image file from wwwroot
             if (!string.IsNullOrEmpty(request.PhotoPath))
             {
-                string fullPath = Path.Combine(Directory.GetCurrentDirectory(),"wwwroot", request.PhotoPath.TrimStart('/'));
+                string fullPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", request.PhotoPath.TrimStart('/'));
 
                 if (System.IO.File.Exists(fullPath))
                 {
                     System.IO.File.Delete(fullPath);
                 }
+            }
+
+            // Delete related Assist records first to avoid FK constraint error
+            var relatedAssists = await _context.Assist
+                .Where(a => a.RequestId == request.RequestID)
+                .ToListAsync();
+
+            if (relatedAssists.Any())
+            {
+                _context.Assist.RemoveRange(relatedAssists);
             }
 
             _context.Requests.Remove(request); //sets the query DELETE request(row of the current object) in Requests(table)

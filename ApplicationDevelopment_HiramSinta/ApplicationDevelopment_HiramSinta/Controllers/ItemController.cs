@@ -146,17 +146,26 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
         public async Task<IActionResult> Delete(int id)
         {
             var item = await _context.Item.FindAsync(id);
-            if (item != null)
-            {
-                string? imageUrlToDelete = item.ImageUrl;
-
-                _context.Item.Remove(item);
-                await _context.SaveChangesAsync();
-
-                DeleteImageFile(imageUrlToDelete);
-            }
+            if (item == null) return NotFound();
 
             if (item.UserId != _userManager.GetUserId(User)) return Forbid();
+
+            string? imageUrlToDelete = item.ImageUrl;
+
+            // Delete related Borrows records first to avoid FK constraint error
+            var relatedBorrows = await _context.Borrows
+                .Where(b => b.ItemId == item.Id)
+                .ToListAsync();
+
+            if (relatedBorrows.Any())
+            {
+                _context.Borrows.RemoveRange(relatedBorrows);
+            }
+
+            _context.Item.Remove(item);
+            await _context.SaveChangesAsync();
+
+            DeleteImageFile(imageUrlToDelete);
 
             return RedirectToAction("Index", "Home");
         }
