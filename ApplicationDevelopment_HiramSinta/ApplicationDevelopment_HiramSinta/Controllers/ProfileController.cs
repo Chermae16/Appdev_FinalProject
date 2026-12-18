@@ -14,10 +14,12 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
     public class ProfileController : Controller
     {
         private readonly UserManager<UserModel> _userManager;
+        private readonly AppDbContext _context;
 
-        public ProfileController(UserManager<UserModel> userManager)
+        public ProfileController(UserManager<UserModel> userManager, AppDbContext context)
         {
             _userManager = userManager;
+            _context = context;
         }
 
         [HttpGet]
@@ -47,6 +49,23 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
                 Contact = userProfile.Contact,
                 SocialMedia = userProfile.SocialMedia
             };
+
+            // Compute live average rating (1 rating per BorrowId / AssistId)
+            var borrowScores = await _context.Borrows
+                .Where(b => (b.OwnerRating.HasValue && (b.Item != null ? b.Item.UserId : (b.Service != null ? b.Service.UserId : null)) == userProfile.Id)
+                         || (b.BorrowerRating.HasValue && b.UserId == userProfile.Id))
+                .Select(b => b.UserId == userProfile.Id ? b.BorrowerRating!.Value : b.OwnerRating!.Value)
+                .ToListAsync();
+
+            var assistScores = await _context.Assist
+                .Where(a => (a.HelperRating.HasValue && a.HelperUserId == userProfile.Id)
+                         || (a.RequestorRating.HasValue && a.Request != null && a.Request.UserId == userProfile.Id))
+                .Select(a => a.HelperUserId == userProfile.Id ? a.HelperRating!.Value : a.RequestorRating!.Value)
+                .ToListAsync();
+
+            var allScores = borrowScores.Concat(assistScores).ToList();
+            ViewBag.AvgRating = allScores.Count > 0 ? Math.Round(allScores.Average(), 1) : (double?)null;
+
             return View("Details", viewModel);
         }
 
@@ -54,7 +73,7 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit()
         {
-            var user = await _userManager.GetUserAsync(User); 
+            var user = await _userManager.GetUserAsync(User);
             if (user == null) return NotFound();
 
             var viewModel = new ProfileViewModel

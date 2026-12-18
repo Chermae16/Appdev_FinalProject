@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Profile";
+    var avgRating = ViewBag.AvgRating as double?;
 }
 
 <div class="hs-page hs-profile">
@@ -66,7 +67,7 @@
 
             <div class="hs-field">
                 <label>Ratings</label>
-                <div class="hs-value">@((Model.Rating ?? 0.0f).ToString("0.0"))</div>
+                <div class="hs-value">@(avgRating.HasValue ? avgRating.Value.ToString("0.0") : (Model.Rating ?? 0.0f).ToString("0.0"))</div>
             </div>
 
             @if (Model.isUser)
