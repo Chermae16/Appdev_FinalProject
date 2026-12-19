@@ -64,6 +64,11 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
                 ModelState.AddModelError("", "No Item or Service selected.");
             }
 
+            if (vm.NeedBy < DateTime.Now)
+            {
+                ModelState.AddModelError(nameof(vm.NeedBy), "Need by date and time must be later than present.");
+            }
+
             if (vm.ReturnBy < vm.NeedBy)
             {
                 ModelState.AddModelError(nameof(vm.ReturnBy), "Return date and time must be later than the needed date and time.");
@@ -117,6 +122,7 @@ namespace ApplicationDevelopment_HiramSinta.Controllers
                 Type = vm.ItemId.HasValue ? "Item" : "Service",
                 Quantity = vm.Type == "Service" ? 1 : vm.Quantity,
                 NeedBy = vm.NeedBy,
+                ReturnBy = vm.ReturnBy,
                 RequestedAt = DateTime.Now,
                 Status = "Pending",
                 Notes = vm.Notes,
