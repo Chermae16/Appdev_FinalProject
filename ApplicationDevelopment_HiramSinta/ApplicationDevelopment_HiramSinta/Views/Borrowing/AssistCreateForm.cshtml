@@ -1,0 +1,50 @@
+﻿@model ApplicationDevelopment_HiramSinta.Models.ViewModels.AssistViewModel
+
+@{
+    ViewData["Title"] = "Assist Request";
+}
+
+<div class="hs-page">
+    <div class="hs-bar"></div>
+
+    <div class="hs-header">
+        <div class="hs-logo">HIRAM SINTA</div>
+    </div>
+
+    <div class="hs-content">
+        <div class="hs-card @(ViewBag.isUrgent == true ? "hs-urgent" : "")">
+
+            <div class="d-flex gap-2">
+                <h3>@(ViewBag.isUrgent == true ? "URGENT REQUEST" : "REQUEST") </h3>
+                <h3>@(ViewBag.RequestType == "Item" ? "ITEM" : "SERVICE") </h3>
+            </div>
+            <h2>@ViewBag.RequestTitle</h2>
+
+            <form asp-action="AssistCreateForm" asp-controller="Borrowing" method="post">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="All" class="text-danger"></div>
+
+                <input type="hidden" asp-for="RequestId" />
+
+                <div>
+                    <label asp-for="Notes">Notes</label>
+                    <input asp-for="Notes" class="form-control hs-details" />
+                    <span asp-validation-for="Notes" class="text-danger"></span>
+                </div>
+
+                <div class="hs-actions">
+                    <button type="submit" class="hs-btn">Submit</button>
+                    <a asp-action="Index" asp-controller="Home" class="hs-btn">Cancel</a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <div class="hs-bar"></div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

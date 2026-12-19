@@ -1,0 +1,86 @@
+﻿@model List<UserModel>
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<style>
+    .pic {
+        display: none;
+    }
+
+    input[type="checkbox"]:checked ~ .pic {
+        display: block;
+    }
+
+</style>
+
+
+<div class="hs-page">
+    <div class="hs-bar"></div>
+
+    <div class="hs-header">
+        <div class="hs-logo">HIRAM SINTA</div>
+        <div class="hs-actions">
+            <a class="hs-btn" asp-controller="Home" asp-action="Index">Browse</a>
+            <a class="hs-btn" asp-controller="Profile" asp-action="Details">Profile</a>
+        </div>
+    </div>
+
+    <div class="hs-content hs-admin">
+
+        <h2>Pending Student Verifications</h2>
+
+        <div class="hs-toolbar">
+            <input type="search" id="hsSearch" class="hs-search-input" placeholder="Search by Keywords" aria-label="Search by keywords" />
+       
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="alert alert-success">No pending registrations to review!</div>
+        }
+        else
+        {
+            <div class="hs-grid">
+                @foreach (var user in Model)
+                {
+                    if (user.AccountStatus == "Pending")
+                    {
+                        <div class="hs-applicant" style="border: 1px solid; padding: 10px; margin-bottom: 10px;">
+                            <h3>@user.StudentId</h3>
+                
+                            <p><strong>Name:</strong> @user.FirstName @user.MiddleName @user.LastName @user.Suffix</p>
+                            <p><strong>Email:</strong> @user.Email</p>
+
+                            @if (!string.IsNullOrEmpty(user.IDPicturePath))
+                            {
+                                <input type="checkbox" id="@user.Id" hidden />
+                                <label for="@user.Id" style="color: gray;">View photo</label>
+
+                                <div class="pic">
+                                    <img src="@user.IDPicturePath" alt="preview" width="200" />
+                                </div>
+                            }
+                            <br />
+                            <div>
+                                <form asp-action="Approve" method="post" style="display: inline;">
+                                    <input type="hidden" name="userId" value="@user.Id" />
+                                    <button type="submit" class="btn btn-success">Approve</button>
+                                </form>
+                                <form asp-action="Reject" asp-controller="Admin" method="post" style="display: inline;" onsubmit="return confirm('Reject this registration?');">
+                                    <input type="hidden" name="userId" value="@user.Id" />
+                                    <button type="submit" class="btn btn-danger">Reject</button>
+                                </form>
+                                <br />
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        }
+
+    </div>
+
+    <div class="hs-bar"></div>
+</div>
