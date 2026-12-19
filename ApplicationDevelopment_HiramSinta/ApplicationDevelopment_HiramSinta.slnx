@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="ApplicationDevelopment_HiramSinta/ApplicationDevelopment_HiramSinta.csproj" />
+  <Project Path="TestProject1/TestProject1.csproj" Id="47f53d47-2497-44ce-900c-327630d51630" />
 </Solution>
